@@ -1,0 +1,10 @@
+{
+  "name": "Gel Abor",
+  "short_name": "Gel Abor",
+  "description": "Report a flood by voice or text and reach your county authority in Jonglei State.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0F172A",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
