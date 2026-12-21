@@ -39,47 +39,74 @@ Gel Abor lets anyone report by voice note, typed text, SMS, USSD or a voice call
 ## How it works
 
 1. A reporter sends a report. On the web app they record a voice note (or type), pick the payam and say how serious it is. From a basic phone they use SMS, USSD or a voice call.
-2. The server saves the report as **Awaiting**, issues a receipt with an 8-character verification code, and texts the reporter (SMS T1).
+2. The server saves the report as Awaiting, issues a receipt with an 8-character verification code, and texts the reporter (SMS T1).
 3. The county authority sees the report in their queue and on the flood map. They listen to the voice note, look at nearby reports and verify or reject it.
-4. When help is organised the county marks it **Help sent**, and later **Resolved**. Each step sends the reporter an SMS.
+4. When help is organised the county marks it Help sent, and later Resolved. Each step sends the reporter an SMS.
 5. The state administrator watches all nine counties, acts for counties that do not have a county authority yet, and keeps the system running.
 
 A receipt is a record that the report arrived. It is not a promise of aid, and every SMS says so.
 
 ## Screenshots
 
-**Public site and sign-in**
+### Home page
 
-| | |
-| --- | --- |
-| ![Home page](docs/screenshots/home.png) | ![Sign in](docs/screenshots/login.png) |
+![Home page](docs/screenshots/home.png)
 
-The public landing page at `/` opens with the flooded tukuls photo and "Report a flood." with a "Start your report" button, then how it works, what Gel Abor does for reporters and for county and state staff, an FAQ, and a footer with Help, Privacy and Terms. The sign-in page offers "Continue with Google", then phone number and password; a role switch (Reporter, County, State) fills in the matching demo account when demo accounts are turned on.
+The public landing page at `/`. The white header has the round navy Gel Abor logo, links to How it works, Features and FAQ, a Sign in link, a blue "Get started" button and the language menu (English or Arabic). The hero is a full-width photo of flooded tukuls that fades to white on the left, under the label "Flood reporting for Jonglei State" and the headline "Report a flood. Reach your county in minutes.", with two buttons: "Start your report" and "See how it works". Below that, "How a report travels" shows the three steps (you speak or text, the county checks it, you get an SMS back). Next comes an aerial photo of a flooded village beside "When the water rises, villages are cut off". "What it does" lists the features in two columns, one for people reporting and one for county and state staff. "Questions people ask" is a two-column FAQ that opens and closes, with a link to the Help page. The footer has the logo, a short line about the app, and three columns: Gel Abor, Get started (Sign in, Create an account, Check a receipt) and Help (Help, Privacy policy, Terms of use).
 
-**Community reporter**
+### Sign in
 
-| | |
-| --- | --- |
-| ![Reporter home](docs/screenshots/reporter.png) | ![New flood report](docs/screenshots/newreport.png) |
+![Sign in](docs/screenshots/login.png)
 
-The reporter home greets them by name, names their county, and has a large microphone button to start a report straight away, plus counts for my reports, verified, waiting and saved offline. New report is three steps (Record, Details, Sent): record a voice note for up to two minutes (or type instead), then choose the payam, severity and an optional photo.
+The sign-in page at `/login`. A white card sits in the middle of the screen over a faded photo of a flooded compound, with the round logo above it and the language menu in the top right corner. The card says "Welcome back" and has "Continue with Google", then phone number and password and a "Forgot password?" link. When demo accounts are turned on, a "Demo accounts" box lists each test account (reporter, county officers and the state administrator) with its phone number; tapping one fills in the form. Under the Sign in button are "No account yet? Create one" and "Back to home". The sign-up page at `/register` uses the same card and photo.
 
-**County authority**
+### Reporter home
 
-| | |
-| --- | --- |
-| ![County dashboard](docs/screenshots/county.png) | ![Report queue](docs/screenshots/queue.png) |
-| ![Flood map](docs/screenshots/map.png) | ![Receipt](docs/screenshots/receipt.png) |
+![Reporter home](docs/screenshots/reporter.png)
 
-The county dashboard shows today's numbers, a small flood map and the newest reports. The report queue lists every report from the county with status tabs and a "Check a receipt" box. The full-size flood map plots pins coloured by severity over OpenStreetMap, the Nile and the county border; clicking a pin opens the report alongside it. Every report also gets a receipt with its verification code, a QR code, and print/PDF buttons.
+What a community reporter sees after signing in. All signed-in pages share the same frame: a white sidebar on the left with the logo, the role name and the menu (Home, New report, My reports, SMS updates, Help, Log out), and a top bar with the page path, the user's place, a notification bell, the language menu and the user's name. The page title shows the payam and county ("Home · Kongor, Twic East") with today's date and time, then "Hello Nyandeng. Your reports go to the Twic East County Authority." A light blue banner, "Seeing flooding right now?", has a large blue microphone button that starts a new report straight away. The four numbers count their reports, how many were verified, how many are still waiting and how many are saved on the phone because there was no signal. Below are their latest reports and the SMS updates they received.
 
-**State administrator**
+### New flood report
 
-| | |
-| --- | --- |
-| ![State dashboard](docs/screenshots/state.png) | ![System health](docs/screenshots/health.png) |
+![New flood report](docs/screenshots/newreport.png)
 
-The state dashboard compares all nine counties side by side with a system health summary. The system health page (state administrator only) checks the database, API, report queue and SMS gateway every 30 seconds, and can retry failed SMS.
+The first of three steps, shown as numbered tabs (Record, Details, Sent). The reporter taps the large blue microphone ("Tap to record") and speaks for up to two minutes, saying where they are and what they see. The timer shows while it records. "Or type a report instead" opens a text box for people who prefer to write, and the Continue button becomes active once there is a voice note or text. On the next step they choose the payam, how serious it is and an optional photo, then send.
+
+### Receipt
+
+![Receipt](docs/screenshots/receipt.png)
+
+Every report gets a receipt. It shows the verification code in large letters (for example `HS3Y-ZB3V`), the report number, date and time, county, payam, severity, how it was sent, who reported it and the current status. The QR code opens the public check page. The reporter can copy the code, print the receipt or download it as a PDF. The receipt says clearly that it is not a promise of aid.
+
+### County overview
+
+![County overview](docs/screenshots/county.png)
+
+The county authority's dashboard, titled "Overview · Twic East County" with today's date, and "Situation report" and "Open queue" buttons on the right. Four numbers sit in one row: new reports today (split by voice and text), awaiting verification, verified today (with how many were rejected) and the median time to verify against the 60-minute pilot target. Under them is the county flood map (OpenStreetMap with the Nile, the county borders and payam markers, plus a severity legend and a "Full map" link), and a side panel that shows the report picked on the map: place, severity, a voice note player and buttons to verify, reject or open it. Further down are the newest reports in a table, a "Reports this week" bar chart and a response tracker for verified reports.
+
+### Report queue
+
+![Report queue](docs/screenshots/queue.png)
+
+Every report from the county in one place. At the top, "Check a receipt" lets an officer type a code from a reporter's receipt to see if it is real. Below, the Reports card has a search box (report number or place), a sort menu (newest first) and tabs that filter by status with a count on each (All, Awaiting, Verified, Help sent, Resolved, Rejected). Each row shows the report number, status, place, severity, how it was sent and when it arrived. Clicking a row opens the full report with its history and actions.
+
+### Flood map
+
+![Flood map](docs/screenshots/map.png)
+
+A larger map of the county with buttons to show the last 24 hours, 7 days or 30 days. Pins are coloured Severe, High, Moderate or Low (the legend sits under the map), and the Nile, the county borders and the payams are drawn on top of OpenStreetMap. Clicking a pin opens the report in the panel on the right, where the officer can play the voice note, read the text and verify or reject it without leaving the map.
+
+### State overview
+
+![State overview](docs/screenshots/state.png)
+
+The state administrator's dashboard, titled "Overview · Jonglei State", with an "All reports" button. The top row shows new reports today, awaiting verification, how many of the nine counties are reporting (and which are live) and the median time to verify. The Counties table lists all nine counties with today's reports, how many are waiting, the median time to verify and a status badge (Live, Testing or Not set up). Beside it, the System health card shows the database, API, report queue and SMS gateway, each marked Healthy or not. At the bottom is a table of the latest reports from all counties.
+
+### System health
+
+![System health](docs/screenshots/health.png)
+
+Only the state administrator can open this page. The Services card shows when it last checked and refreshes every 30 seconds. Each service (database, API, report queue and the SMS gateway, which shows as "simulator" when no Africa's Talking key is set) has its own row with a green tick, a short note such as the response time, and a Healthy or Degraded badge. The dark "Retry failed SMS" button pushes failed messages back into the queue. Below that is a list of recent system events.
 
 ## Features by role
 
@@ -87,12 +114,12 @@ There are three roles. Each one lands on its own dashboard after sign-in, and th
 
 ### Community reporter (`/reporter`)
 
-- **Home.** A greeting, a large microphone button to start a report, and counts for my reports, verified, waiting and saved offline. If reports were saved while offline, a "Send now" button appears.
-- **New report.** Three steps: record, details, sent. Record a voice note in the browser (or type instead), choose the payam, type a nearby place, choose how serious it is and add a photo if there is one. When it is sent, the screen shows the report number and the verification code.
-- **My reports.** Every report with its status and a step bar (Awaiting, Verified, Help sent, Resolved). Opening one shows the full history.
-- **SMS updates.** A copy of every SMS the system sent to this reporter, with delivery status.
-- **Receipt.** Each report has a receipt page with the code, a QR code, a print button and a PDF download.
-- **Help.** Short guidance for reporters.
+- Home: a greeting, a large microphone button to start a report, and counts for my reports, verified, waiting and saved offline. If reports were saved while offline, a "Send now" button appears.
+- New report: three steps (record, details, sent). Record a voice note in the browser (or type instead), choose the payam, type a nearby place, choose how serious it is and add a photo if there is one. When it is sent, the screen shows the report number and the verification code.
+- My reports: every report with its status and a step bar (Awaiting, Verified, Help sent, Resolved). Opening one shows the full history.
+- SMS updates: a copy of every SMS the system sent to this reporter, with delivery status.
+- Receipt: each report has a receipt page with the code, a QR code, a print button and a PDF download.
+- Help: short guidance for reporters.
 
 Anyone can sign up as a reporter at `/register` with their name, phone number, county, home payam and a password.
 
@@ -100,31 +127,31 @@ Anyone can sign up as a reporter at `/register` with their name, phone number, c
 
 A county authority only sees reports from their own county.
 
-- **Overview.** Today's numbers (new reports, awaiting verification, verified, median time to verify), a small flood map, the newest reports, a chart of the last seven days and a tracker for reports still waiting.
-- **Report queue.** All reports from the county, filtered by status. The report view has the voice note player, the place on a map, reports close by from the 24 hours either side (to spot duplicates) and the full status history.
-- **Changing status.** Verify, reject (a reason is required), mark help sent or mark resolved. If two officers act on the same report at once, the second gets a clear message instead of overwriting the first.
-- **Check a receipt.** Type a code from a reporter's receipt to find the report.
-- **Flood map.** Every report on a Leaflet map with OpenStreetMap tiles, the South Sudan border and the Nile. Pins are coloured by severity.
-- **Trends.** Reports per day for the week, by severity and by channel (voice, SMS, USSD, web).
-- **Situation report.** Pick a date range and get a plain-text summary: verified reports by payam and severity, how many are awaiting, how many were rejected, and the median time to verify. It never includes names or phone numbers, so it can be pasted into an email to partners.
-- **Reporters.** The county's reporters with phone numbers partly hidden. To see a full number the officer has to type a reason, and that is written to the audit log. Below is a list of SMS messages the system could not read, so an officer can deal with them.
-- **CSV export.** The API can export the reports as a CSV file (`/api/exports/reports.csv`). There is no button for it in the web app yet.
+- Overview: today's numbers (new reports, awaiting verification, verified, median time to verify), a small flood map, the newest reports, a chart of the last seven days and a tracker for reports still waiting.
+- Report queue: all reports from the county, filtered by status. The report view has the voice note player, the place on a map, reports close by from the 24 hours either side (to spot duplicates) and the full status history.
+- Changing status: verify, reject (a reason is required), mark help sent or mark resolved. If two officers act on the same report at once, the second gets a clear message instead of overwriting the first.
+- Check a receipt: type a code from a reporter's receipt to find the report.
+- Flood map: every report on a Leaflet map with OpenStreetMap tiles, the South Sudan border and the Nile. Pins are coloured by severity.
+- Trends: reports per day for the week, by severity and by channel (voice, SMS, USSD, web).
+- Situation report: pick a date range and get a plain-text summary of verified reports by payam and severity, how many are awaiting, how many were rejected, and the median time to verify. It never includes names or phone numbers, so it can be pasted into an email to partners.
+- Reporters: the county's reporters with phone numbers partly hidden. To see a full number the officer has to type a reason, and that is written to the audit log. Below is a list of SMS messages the system could not read, so an officer can deal with them.
+- CSV export: the API can export the reports as a CSV file (`/api/exports/reports.csv`). There is no button for it in the web app yet.
 
 A county officer can also send a report on behalf of someone who came to the office or phoned them.
 
 ### State administrator (`/state`)
 
-- **Overview.** Reports today, awaiting verification, how many counties are reporting and the median time to verify across the state, with a county table, a health summary and the latest reports.
-- **Counties.** All nine Jonglei counties with report counts and whether each one is live, in testing or not set up.
-- **All reports.** The same queue as the county, for the whole state. The state administrator can only change a report's status when its county has no live county authority, and that is recorded as a fallback action.
-- **System health.** Checks the database, API, report queue and SMS gateway, shows reports held for review and failed messages, and has a button to retry failed SMS.
-- **Users.** Create county authority, state administrator and reporter accounts, deactivate accounts, and see what each role can do.
+- Overview: reports today, awaiting verification, how many counties are reporting and the median time to verify across the state, with a county table, a health summary and the latest reports.
+- Counties: all nine Jonglei counties with report counts and whether each one is live, in testing or not set up.
+- All reports: the same queue as the county, for the whole state. The state administrator can only change a report's status when its county has no live county authority, and that is recorded as a fallback action.
+- System health: checks the database, API, report queue and SMS gateway, shows reports held for review and failed messages, and has a button to retry failed SMS.
+- Users: create county authority, state administrator and reporter accounts, deactivate accounts, and see what each role can do.
 
 ### Public pages
 
-- **Home (`/`).** What Gel Abor is, how it works, what it does for reporters and for staff, an FAQ and a footer with Help, Privacy and Terms.
-- **Check a receipt (`/verify/:code`).** Anyone can type or scan a receipt code and see the report's status, county and date without signing in. The reporter's name is masked and the page is rate limited. The QR code on every receipt points here.
-- **Help, Privacy policy and Terms of use.**
+- Home (`/`): what Gel Abor is, how a report travels, what it does for reporters and for staff, an FAQ and a footer with Help, Privacy and Terms.
+- Check a receipt (`/verify/:code`): anyone can type or scan a receipt code and see the report's status, county and date without signing in. The reporter's name is masked and the page is rate limited. The QR code on every receipt points here.
+- Help, Privacy policy and Terms of use: plain pages linked from the footer.
 
 ## Reporting without a smartphone
 
@@ -235,11 +262,15 @@ The receipt page shows the code, a QR code linking to `/verify/<code>`, and butt
 
 A few design decisions:
 
-- **One path for every channel.** Web, SMS, USSD and voice reports all go through `reportService.createReport`, so they get the same receipt, the same SMS and the same rules.
-- **The gateway sits behind an adapter.** `server/src/sms/adapter.js` defines five functions (send SMS, parse inbound SMS, USSD response, voice response, parse delivery report). Africa's Talking implements them, and so does the console simulator. Another provider can be added without touching the rest of the code.
-- **Scope is enforced on the server.** A county authority asking for another county's report gets a 404. The UI does not just hide it.
-- **The SMS worker can run inside the API** (`SMS_WORKER_INLINE=true`, the default) or as its own process with `npm run worker`.
-- **Repeats do nothing.** Each inbound SMS, USSD session or call carries the gateway's ID, so if the gateway sends the same thing twice the second one is ignored. Web reports carry a device reference for the same reason, which matters when an offline report is sent again.
+Every channel uses one path. Web, SMS, USSD and voice reports all go through `reportService.createReport`, so they get the same receipt, the same SMS and the same rules.
+
+The gateway sits behind an adapter. `server/src/sms/adapter.js` defines five functions (send SMS, parse inbound SMS, USSD response, voice response, parse delivery report). Africa's Talking implements them, and so does the console simulator. Another provider can be added without touching the rest of the code.
+
+The server checks scope. A county authority who asks for another county's report gets a 404 from the API, even if they type the address by hand.
+
+The SMS worker can run inside the API (`SMS_WORKER_INLINE=true`, the default) or as its own process with `npm run worker`.
+
+Repeats are ignored. Each inbound SMS, USSD session or call carries the gateway's ID, so if the gateway sends the same thing twice, the second one does nothing. Web reports carry a device reference for the same reason. If a report saved offline gets sent twice, the server keeps one.
 
 ## Folder structure
 
@@ -311,7 +342,7 @@ cp .env.example .env            # Windows PowerShell: copy .env.example .env
 # 3. Start PostgreSQL in Docker
 npm run db:up
 
-# 4. Create the tables (loads the real counties and payams) and load the demo accounts
+# 4. Create the tables (loads the real counties and payams) and the demo accounts
 npm run db:migrate
 npm run db:seed
 
@@ -545,7 +576,7 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 - Arabic covers the home page and menus only. Other screens fall back to English. Dinka and Nuer are planned, but need translation by native speakers from the affected communities rather than an automated pass, since getting flood instructions wrong in translation could put people at risk.
 - Voice notes are not transcribed. Officers listen to them.
 - The map uses OpenStreetMap tiles, so it needs internet. County and payam coordinates are real (OCHA COD-AB), but area-weighted centroids rather than exact village locations, and the newest payam (Pawuoi, created August 2025, after the OCHA snapshot this data is built from) uses a stand-in coordinate until the county confirms one for its new headquarters.
-- The Privacy policy and Terms of use are a thorough draft matched to how the app actually works, marked **Draft** on the page itself, but still need review by a lawyer and the county/state partners before the pilot, plus two bracketed details (hosting location, a named contact) filled in.
+- The Privacy policy and Terms of use are a thorough draft matched to how the app actually works, marked Draft on the page itself, but still need review by a lawyer and the county/state partners before the pilot, plus two bracketed details (hosting location, a named contact) filled in.
 - Uploads are stored on the server's disk. Running more than one server would need object storage.
 - The Dinka voice prompts are not recorded yet, so calls use English text-to-speech for now.
 - "Continue with Google" needs an operator to create a Google OAuth client ID (`GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` in `.env.example`) before it is live; until then the button explains that signing in with a phone number and password still works.
