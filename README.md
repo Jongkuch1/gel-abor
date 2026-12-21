@@ -591,7 +591,7 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 
 - Replace every `change-me` value and the all-zero `PHONE_ENCRYPTION_KEY` in `.env` with long random values.
 - Set `NODE_ENV=production` and `DEMO_ACCOUNTS=false`.
-- Set `SMS_PROVIDER=africastalking` with the username, API key and sender ID, and point the gateway's SMS, USSD, voice and delivery report callbacks at `https://<your-domain>/api/webhooks/...?secret=<WEBHOOK_SECRET>`.
+- Set `SMS_PROVIDER=africastalking` with the username, API key and sender ID, and point the gateway's SMS, USSD, voice and delivery report callbacks at `https://<your-domain>/api/webhooks/...?secret=<WEBHOOK_SECRET>`. **Africa's Talking does not offer two-way SMS or USSD in South Sudan** (confirmed with their support team) — the `SmsAdapter` interface in `server/src/sms/adapter.js` was built so another provider can be swapped in instead, but it has not been tested against any South-Sudan-covering gateway. Find out what actually covers South Sudan (a local telecom's own API, such as MTN South Sudan or Zain South Sudan, or a regional aggregator) before relying on this for a real pilot.
 - Set `PUBLIC_BASE_URL` to the public address of the API so voice callbacks work.
 - Create a Google OAuth client ID and set it in both `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` to turn on "Continue with Google".
 - `HELPLINE_NUMBER` and `VOICE_NUMBER` are placeholder phone numbers read out in real SMS and USSD replies — set them to the pilot's actual numbers. `SMS_SHORTCODE` must be one actually registered with the SMS provider.
