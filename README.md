@@ -210,6 +210,10 @@ Resolved and Rejected are final. Nobody can verify or update a report they sent 
 
 Every English template fits in one 160-character SMS. A test checks this using the longest possible values.
 
+![A T1 receipt SMS, sent for real through Africa's Talking's sandbox](docs/screenshots/sms-receipt.png)
+
+A real T1 message, sent by texting `FLOOD KONGOR 3 water near homes` to the app's shortcode and received back through Africa's Talking's sandbox gateway (not the console simulator): "Gel Abor: Report GA-2212 received by Twic East County. Code D7XW-R872. Keep it to check your report. A receipt is not a promise of aid."
+
 Outgoing SMS go into a queue in the database. A worker sends them and retries failed ones 2 minutes, 10 minutes, 1 hour, 6 hours and 24 hours after the first try. After the last retry the message is marked undeliverable. A delivered message is never sent again. The worker claims messages with `FOR UPDATE SKIP LOCKED`, so two workers never send the same one.
 
 A phone that sends more than 10 reports in an hour has its new reports held for review, and no SMS goes out for them until an officer looks.
@@ -581,6 +585,7 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 - Uploads are stored on the server's disk. Running more than one server would need object storage.
 - The Dinka voice prompts are not recorded yet, so calls use English text-to-speech for now.
 - "Continue with Google" needs an operator to create a Google OAuth client ID (`GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` in `.env.example`) before it is live; until then the button explains that signing in with a phone number and password still works.
+- SMS has been tested end to end against a real Africa's Talking **sandbox** account: outbound (receipts, status updates), inbound (`FLOOD ...`/`STATUS ...` texts creating and looking up real reports) and automatic retry on a failed delivery report all confirmed working against Africa's Talking's own servers, not just the console simulator. Sandbox can only deliver to Africa's Talking's own Simulator, never to a real phone — reaching a real handset needs a live/production account (identity verification, real account credit, a sender ID). USSD is configured the same way (a real shared service code with a callback) but hasn't yet received a session from the simulator; voice has not been tested against a real gateway at all.
 
 ## Going live
 
