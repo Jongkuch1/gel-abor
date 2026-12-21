@@ -1,0 +1,17 @@
+-- Real Jonglei State counties and payams (reference data, not demo content): see server/db/seedData.js
+-- for the source note (OCHA COD-AB, dataset "cod-ab-ssd" on data.humdata.org, valid from 2022-12-19).
+-- Runs with every migration, including in production, so the county list and map work without
+-- needing npm run db:seed (which also loads development-only demo users and reports).
+INSERT INTO counties (id, name, payams, payam_points, centre_lat, centre_lng, status) VALUES
+  -- Pawuoi: carved from Nyuak Payam (Awulian community) by the Jonglei State governor in
+  -- August 2025, HQ at Aluel Town, after this file's December 2022 OCHA snapshot — see the
+  -- longer note in server/db/seedData.js. Its point here copies Nyuak's as a stand-in.
+  (1, 'Twic East', ARRAY['Ajuong', 'Kongor', 'Lith', 'Nyuak', 'Pakeer', 'Pawuoi']::text[], '{"Ajuong":[7.1101,31.0336],"Kongor":[7.1805,31.3337],"Lith":[7.3168,31.458],"Nyuak":[7.0911,31.4795],"Pakeer":[6.8773,31.4683],"Pawuoi":[7.0911,31.4795]}'::jsonb, 7.1012, 31.3219, 'live'),
+  (2, 'Bor South', ARRAY['Anyidi', 'Baidit', 'Bor', 'Jalle', 'Kolnyang', 'Makuach']::text[], '{"Anyidi":[6.255,32.0992],"Baidit":[6.7485,31.9109],"Bor":[6.2409,31.5833],"Jalle":[6.6492,31.4885],"Kolnyang":[6.0088,32.0897],"Makuach":[6.5974,32.1788]}'::jsonb, 6.4653, 32.0044, 'test'),
+  (3, 'Duk', ARRAY['Ageer', 'Dongchak', 'Padiet', 'Pagak', 'Panyang', 'Payuel']::text[], '{"Ageer":[7.4327,31.1961],"Dongchak":[7.5802,30.9164],"Padiet":[7.8079,31.3362],"Pagak":[7.8941,31.5502],"Panyang":[7.6861,31.6162],"Payuel":[7.5385,31.4757]}'::jsonb, 7.6166, 31.1841, 'test'),
+  (4, 'Ayod', ARRAY['Ayod', 'Kuach-deng', 'Kurwai', 'Mogok', 'Pagil', 'Pajiek', 'Wau']::text[], '{"Ayod":[8.2407,31.5049],"Kuach-deng":[8.2316,31.2464],"Kurwai":[8.5037,30.7306],"Mogok":[8.5419,31.3208],"Pagil":[8.7098,31.0398],"Pajiek":[7.9773,30.8954],"Wau":[8.2625,30.701]}'::jsonb, 8.2917, 30.9801, 'test'),
+  (5, 'Fangak', ARRAY['Manajang', 'Mareang', 'Old Fangak', 'Paguir', 'Phom']::text[], '{"Manajang":[9.341,30.8864],"Mareang":[8.7822,30.5685],"Old Fangak":[9.0149,30.9665],"Paguir":[9.1456,30.5118],"Phom":[9.394,31.139]}'::jsonb, 9.0666, 30.685, 'test'),
+  (6, 'Canal/Pigi', ARRAY['Alam', 'Atar', 'Belewach', 'Kaldak', 'Korwach', 'Mareng', 'Nyainthokmalual', 'Wunlem']::text[], '{"Alam":[8.976,31.2977],"Atar":[9.2684,31.3601],"Belewach":[9.1409,31.7823],"Kaldak":[9.3267,31.5111],"Korwach":[9.233,31.1953],"Mareng":[9.1537,31.6127],"Nyainthokmalual":[9.3023,31.5674],"Wunlem":[8.931,31.6369]}'::jsonb, 9.0841, 31.4414, 'not_set_up'),
+  (7, 'Uror', ARRAY['Karam', 'Motot', 'Pathai', 'Payai', 'Pieri', 'Puolchuol', 'Tiam', 'Uror']::text[], '{"Karam":[8.232,31.7906],"Motot":[8.2404,32.0377],"Pathai":[8.0675,31.7414],"Payai":[7.4522,32.1022],"Pieri":[7.6227,32.3824],"Puolchuol":[8.1074,31.9594],"Tiam":[7.3823,31.8324],"Uror":[7.8708,31.823]}'::jsonb, 7.6253, 32.1113, 'not_set_up'),
+  (8, 'Nyirol', ARRAY['Chuil', 'Nyambor', 'Pading', 'Pulturuk', 'Thol', 'Waat']::text[], '{"Chuil":[8.7956,32.3908],"Nyambor":[8.5662,31.7208],"Pading":[8.4142,31.8008],"Pulturuk":[8.7011,31.8239],"Thol":[8.5177,32.2911],"Waat":[8.224,32.1351]}'::jsonb, 8.5832, 32.1196, 'not_set_up'),
+  (9, 'Akobo', ARRAY['Alali', 'Barmach', 'Bilkey', 'Buong', 'Dengjok', 'Diror', 'Nyandit', 'Walgak']::text[], '{"Alali":[7.6607,33.3297],"Barmach":[8.2993,32.2949],"Bilkey":[7.6177,32.8096],"Buong":[8.2117,32.4126],"Dengjok":[7.8574,32.8094],"Diror":[8.1113,32.6131],"Nyandit":[7.452,33.1556],"Walgak":[8.1568,32.2083]}'::jsonb, 7.7992, 32.8531, 'not_set_up');
