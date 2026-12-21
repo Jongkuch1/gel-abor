@@ -135,7 +135,7 @@ A county authority only sees reports from their own county.
 - Trends: reports per day for the week, by severity and by channel (voice, SMS, USSD, web).
 - Situation report: pick a date range and get a plain-text summary of verified reports by payam and severity, how many are awaiting, how many were rejected, and the median time to verify. It never includes names or phone numbers, so it can be pasted into an email to partners.
 - Reporters: the county's reporters with phone numbers partly hidden. To see a full number the officer has to type a reason, and that is written to the audit log. Below is a list of SMS messages the system could not read, so an officer can deal with them.
-- CSV export: the API can export the reports as a CSV file (`/api/exports/reports.csv`). There is no button for it in the web app yet.
+- CSV export: an "Export CSV" button on the report queue (county and state) downloads every report in scope as a CSV file.
 
 A county officer can also send a report on behalf of someone who came to the office or phoned them.
 
@@ -146,6 +146,7 @@ A county officer can also send a report on behalf of someone who came to the off
 - All reports: the same queue as the county, for the whole state. The state administrator can only change a report's status when its county has no live county authority, and that is recorded as a fallback action.
 - System health: checks the database, API, report queue and SMS gateway, shows reports held for review and failed messages, and has a button to retry failed SMS.
 - Users: create county authority, state administrator and reporter accounts, deactivate accounts, and see what each role can do.
+- Audit log: every status change, user change and export, in order, with who did it and when.
 
 ### Public pages
 

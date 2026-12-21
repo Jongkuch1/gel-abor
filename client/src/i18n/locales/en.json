@@ -61,6 +61,7 @@
       "reports": "All reports",
       "health": "System health",
       "users": "Users and roles",
+      "audit": "Audit log",
       "help": "Help"
     }
   },
@@ -548,7 +549,9 @@
     "copyText": "Copy text",
     "pressGenerate": "Press Write the report to build it from the latest data.",
     "reportersCount": "{n} reporters",
-    "revealTitle": "Show the full number for {name}?"
+    "revealTitle": "Show the full number for {name}?",
+    "exportCsv": "Export CSV",
+    "exporting": "Exporting…"
   },
   "state": {
     "homeSub": "All Jonglei counties on Gel Abor.",
@@ -607,7 +610,13 @@
     "whatRoles": "What each role can do",
     "roleR": "Community reporter: submit and track own reports",
     "roleC": "County authority: verify, respond, report for one county",
-    "roleS": "State administrator: all counties, users, system health"
+    "roleS": "State administrator: all counties, users, system health",
+    "auditTitle": "Audit log",
+    "auditSub": "Every status change, user change and export, in order.",
+    "auditCard": "Recent actions",
+    "noAudit": "No actions recorded yet.",
+    "auditAction": "Action",
+    "auditTarget": "Target"
   },
   "shell": {
     "countyArea": "{county} County",

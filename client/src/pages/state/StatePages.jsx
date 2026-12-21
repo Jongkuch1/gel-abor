@@ -223,6 +223,49 @@ export function Health() {
   );
 }
 
+export function AuditLog() {
+  const { t, lang } = useI18n();
+  const { data, error, loading, reload } = useApi('/audit?limit=200');
+  return (
+    <>
+      <PageHead title={t('state.auditTitle')} sub={t('state.auditSub')} />
+      <Card title={t('state.auditCard')}>
+        <ErrorNote error={error} onRetry={reload} />
+        {loading && !data && <Loading />}
+        {data && !data.entries.length && <p className="muted">{t('state.noAudit')}</p>}
+        {data && data.entries.length > 0 && (
+          <div className="scroll" style={{ marginTop: 16 }}>
+            <table className="t">
+              <thead>
+                <tr>
+                  <th>{t('state.eTime')}</th>
+                  <th>{t('state.uName')}</th>
+                  <th>{t('state.uRole')}</th>
+                  <th>{t('state.auditAction')}</th>
+                  <th>{t('state.auditTarget')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.entries.map((e) => (
+                  <tr key={e.id}>
+                    <td className="muted">{fdt(e.at, lang)}</td>
+                    <th scope="row" style={{ fontWeight: 600, color: 'var(--navy)' }}>
+                      {e.user}
+                    </th>
+                    <td>{t(`roles.${e.role}`) !== `roles.${e.role}` ? t(`roles.${e.role}`) : e.role}</td>
+                    <td>{e.action}</td>
+                    <td className="muted">{e.targetType}{e.targetId ? ` · ${e.targetId}` : ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </>
+  );
+}
+
 function AddUser({ counties, onDone }) {
   const { t } = useI18n();
   const [form, setForm] = useState({ name: '', phone: '', role: 'county_authority', countyId: '' });

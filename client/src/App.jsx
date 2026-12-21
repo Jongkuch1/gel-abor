@@ -11,7 +11,7 @@ import Verify from './pages/Verify';
 import { ReporterHome, NewReport, MyReports, MyReport, SmsUpdates } from './pages/reporter/ReporterPages';
 import { CountyHome, CountyMap, Trends, Sitrep, Reporters } from './pages/county/CountyPages';
 import ReportQueue, { StaffReport } from './pages/ReportQueue';
-import { StateHome, Counties, Health, Users } from './pages/state/StatePages';
+import { StateHome, Counties, Health, Users, AuditLog } from './pages/state/StatePages';
 
 export default function App() {
   return (
@@ -61,6 +61,7 @@ export default function App() {
           <Route path="reports/:id" element={<StaffReport base="/state/reports" state />} />
           <Route path="health" element={<Health />} />
           <Route path="users" element={<Users />} />
+          <Route path="audit" element={<AuditLog />} />
           <Route path="help" element={<HelpPage role="state_admin" />} />
         </Route>
       </Route>

@@ -31,6 +31,7 @@ const NAV = {
     ['/state/reports', 'inbox', 'nav.state.reports'],
     ['/state/health', 'server', 'nav.state.health'],
     ['/state/users', 'users', 'nav.state.users'],
+    ['/state/audit', 'file', 'nav.state.audit'],
     ['/state/help', 'help', 'nav.state.help'],
   ],
 };

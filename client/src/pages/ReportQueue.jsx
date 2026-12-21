@@ -5,19 +5,49 @@ import { QueueTable, StatusFilters } from '../components/ReportTable';
 import ReportDetail from '../components/ReportDetail';
 import CheckReceipt from '../components/CheckReceipt';
 import FloodMap from '../components/FloodMap';
+import Icon from '../components/Icon';
 import { useI18n } from '../i18n';
+import { useToast } from '../lib/toast';
+import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { placeLabel } from '../lib/format';
+
+/** Downloads GET /exports/reports.csv as a file, carrying the user's session token (a plain <a> can't). */
+async function downloadCsv() {
+  const res = await api('/exports/reports.csv', { raw: true });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'gel-abor-reports.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 /** Report queue (prototype "cQueue" / "sReports"): receipt check, status filters, table. */
 export default function ReportQueue({ base, state = false }) {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const toast = useToast();
   const [status, setStatus] = useState('All');
   const [sort, setSort] = useState('time');
   const [q, setQ] = useState('');
   const [countyId, setCountyId] = useState('');
+  const [exporting, setExporting] = useState(false);
   const counties = useApi(state ? '/counties' : null);
+
+  async function doExport() {
+    setExporting(true);
+    try {
+      await downloadCsv();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const path = useMemo(() => {
     const p = new URLSearchParams({ sort });
@@ -30,7 +60,16 @@ export default function ReportQueue({ base, state = false }) {
 
   return (
     <>
-      <PageHead title={state ? t('state.reportsTitle') : t('county.queueTitle')} sub={state ? t('state.reportsSub') : t('county.queueSub')} />
+      <PageHead
+        title={state ? t('state.reportsTitle') : t('county.queueTitle')}
+        sub={state ? t('state.reportsSub') : t('county.queueSub')}
+        actions={
+          <button className="btn btn-g" onClick={doExport} disabled={exporting}>
+            <Icon name="download" size={18} />
+            {exporting ? t('county.exporting') : t('county.exportCsv')}
+          </button>
+        }
+      />
       <CheckReceipt reportBase={base} />
       <Card title={t('county.reports')}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
