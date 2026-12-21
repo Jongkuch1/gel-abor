@@ -1,0 +1,46 @@
+{
+  "name": "@gelabor/server",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch-path=src src/index.js",
+    "start": "node src/index.js",
+    "worker": "node src/worker.js",
+    "migrate": "node db/migrate.js",
+    "seed": "node db/seed.js",
+    "seed:demo": "node db/seed.js --demo-reports",
+    "reset": "node db/migrate.js --reset && node db/seed.js",
+    "reset:demo": "node db/migrate.js --reset && node db/seed.js --demo-reports",
+    "test": "jest --runInBand",
+    "test:unit": "jest tests/unit",
+    "test:coverage": "jest --runInBand --coverage"
+  },
+  "dependencies": {
+    "africastalking": "^0.8.4",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "google-auth-library": "^11.4.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.0",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "<rootDir>/tests/globalSetup.js",
+    "setupFiles": [
+      "<rootDir>/tests/setupEnv.js"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js"
+    ]
+  }
+}
