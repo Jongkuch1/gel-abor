@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: gelabor-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gelabor
+      POSTGRES_PASSWORD: gelabor
+      POSTGRES_DB: gelabor
+    ports:
+      - '5432:5432'
+    volumes:
+      - gelabor-pgdata:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gelabor -d gelabor']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional database browser. Start it with: docker compose --profile tools up -d pgadmin
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: gelabor-pgadmin
+    profiles: ['tools']
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@gelabor.local
+      PGADMIN_DEFAULT_PASSWORD: gelabor
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - '5050:80'
+    depends_on:
+      - postgres
+
+volumes:
+  gelabor-pgdata:
