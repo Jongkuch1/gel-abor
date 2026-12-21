@@ -1,0 +1,630 @@
+{
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "chooseLanguage": "Choose language",
+    "comingSoon": "coming soon",
+    "homePage": "Gel Abor home page",
+    "loading": "Loading…",
+    "logOut": "Log out",
+    "mainMenu": "Main menu",
+    "notifications": "Notifications",
+    "open": "Open",
+    "placeNotGiven": "Place not given",
+    "receipt": "Receipt",
+    "retry": "Try again",
+    "save": "Save",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "download": "Download CSV",
+    "refresh": "Refresh",
+    "search": "Search by report number or place",
+    "none": "Nothing here yet.",
+    "viewAll": "View all"
+  },
+  "greet": {
+    "morning": "Good morning,",
+    "afternoon": "Good afternoon,",
+    "evening": "Good evening,",
+    "night": "Good night,"
+  },
+  "where": {
+    "reporter": "Reporting from {place}",
+    "county": "{county} County Authority",
+    "state": "Jonglei State, all counties"
+  },
+  "roles": {
+    "reporter": "Community reporter",
+    "county_authority": "County authority",
+    "state_admin": "State administrator"
+  },
+  "nav": {
+    "reporter": {
+      "home": "Home",
+      "new": "New report",
+      "reports": "My reports",
+      "sms": "SMS updates",
+      "help": "Help"
+    },
+    "county": {
+      "home": "Overview",
+      "queue": "Report queue",
+      "map": "Flood map",
+      "trends": "Trends",
+      "sitrep": "Situation report",
+      "reporters": "Reporters",
+      "help": "Help"
+    },
+    "state": {
+      "home": "Overview",
+      "counties": "Counties",
+      "reports": "All reports",
+      "health": "System health",
+      "users": "Users and roles",
+      "help": "Help"
+    }
+  },
+  "severity": {
+    "Low": "Low",
+    "Moderate": "Moderate",
+    "High": "High",
+    "Severe": "Severe",
+    "not_given": "Not given"
+  },
+  "status": {
+    "awaiting": "Awaiting",
+    "verified": "Verified",
+    "helpSent": "Help sent",
+    "resolved": "Resolved",
+    "rejected": "Rejected"
+  },
+  "steps": {
+    "reported": "Reported",
+    "verified": "Verified by county",
+    "helpOrganised": "Help organised",
+    "resolved": "Resolved"
+  },
+  "reasons": {
+    "duplicate": "Duplicate of another report",
+    "outside_county": "Outside this county",
+    "not_flooding": "Not about flooding",
+    "could_not_confirm": "Could not confirm",
+    "test_or_prank": "Test or prank",
+    "other": "Other reason"
+  },
+  "mode": {
+    "sms": "SMS",
+    "text": "Text",
+    "ussd": "USSD",
+    "voiceCall": "Voice call",
+    "voiceCallLen": "Voice call, {d}",
+    "voiceNote": "Voice note",
+    "voiceNoteLen": "Voice note, {d}"
+  },
+  "time": {
+    "justNow": "just now",
+    "min": "{n} min",
+    "minAgo": "{n} min ago",
+    "h": "{n} h",
+    "hAgo": "{n} h ago",
+    "days": "{n} days",
+    "daysAgo": "{n} days ago"
+  },
+  "table": {
+    "report": "Report",
+    "status": "Status",
+    "county": "County",
+    "place": "Place",
+    "severity": "Severity",
+    "mode": "Sent as",
+    "received": "Received",
+    "empty": "No reports match these filters."
+  },
+  "filters": {
+    "all": "All"
+  },
+  "map": {
+    "noReports": "{payam}: no reports received",
+    "note": "Map data © OpenStreetMap contributors"
+  },
+  "trends": {
+    "today": "Today",
+    "chartLabel": "Reports per day, coloured by severity",
+    "chartNote": "Each bar is one day. Colours match the severity colours on the map."
+  },
+  "detail": {
+    "changed": "{id} marked as {status}.",
+    "chooseReason": "Choose a reason",
+    "fallback": "This county is not live on Gel Abor yet, so the state team handles its reports.",
+    "from": "From {who}",
+    "held": "Held for review",
+    "markHelp": "Mark help organised",
+    "markResolved": "Mark resolved",
+    "message": "Message",
+    "noAction": "No action needed from you on this report.",
+    "noText": "No message or voice note with this report.",
+    "note": "What happened?",
+    "notes": "Notes",
+    "onBehalf": "Sent on behalf of a reporter",
+    "ownReport": "You sent this report, so another official must act on it.",
+    "payam": "Payam: {payam}",
+    "play": "Play voice note",
+    "reason": "Reason",
+    "receiptCode": "Receipt code",
+    "reject": "Reject",
+    "rejectSub": "The reporter gets an SMS with the reason.",
+    "rejectTitle": "Reject this report?",
+    "resolveNoHelp": "Resolve without help",
+    "resolveSub": "Say briefly why no help was needed. The reporter gets an SMS.",
+    "resolveTitle": "Resolve without sending help?",
+    "system": "System",
+    "verify": "Verify report",
+    "voiceNote": "Voice note"
+  },
+  "check": {
+    "title": "Check a receipt",
+    "sub": "Type the code from a reporter's receipt to see if it is real.",
+    "label": "Receipt code",
+    "placeholder": "e.g. HS3Y-ZB3V",
+    "button": "Check code",
+    "noMatchTitle": "No match.",
+    "noMatch": "No report has this code. Check each letter and try again.",
+    "validTitle": "Real receipt.",
+    "valid": "Code {code} belongs to report {id} from {place}, {county}, sent {date} by {who}. Status: {status}.",
+    "otherCounty": "The report belongs to {county} County, so you cannot open it.",
+    "open": "Open the report",
+    "forbidden": "Codes never use 0, 1, I, L or O. Check the letters and try again.",
+    "length": "A code has 8 letters and numbers, like HS3Y-ZB3V."
+  },
+  "receipt": {
+    "title": "Flood report receipt",
+    "state": "Jonglei State",
+    "countyLine": "{county} County Authority",
+    "code": "Verification code",
+    "number": "Report number",
+    "sentAt": "Date and time sent",
+    "county": "County",
+    "place": "Place",
+    "severity": "Severity",
+    "sentAs": "Sent as",
+    "reportedBy": "Reported by",
+    "status": "Status today",
+    "keep": "Keep this receipt. Show the verification code to county officials or aid workers so they can confirm this report is yours.",
+    "statusBySms": "To check the status by SMS, send",
+    "to": "to",
+    "notAid": "This receipt shows a report was made. It is not a promise of aid.",
+    "printed": "Printed {date}",
+    "copyCode": "Copy code",
+    "copied": "Code copied.",
+    "copyBlocked": "Copying is blocked in this browser. Write the code down instead.",
+    "print": "Print receipt",
+    "pdf": "Download PDF",
+    "making": "Making the PDF…",
+    "pdfFailed": "The PDF could not be made. Try Print instead.",
+    "scan": "QR code. Scan to check this receipt",
+    "scanText": "Scan the QR code to check this receipt. No phone camera? Officials can type the code instead."
+  },
+  "help": {
+    "title": "Help and support",
+    "common": "Common questions",
+    "helpline": "Need a person? Call the Gel Abor helpline.",
+    "sub": {
+      "reporter": "Answers for community reporters",
+      "county_authority": "Answers for county officials",
+      "state_admin": "Answers for state administrators"
+    },
+    "reporter": [
+      [
+        "Do I need a smartphone?",
+        "No. You can report by voice call, SMS or USSD from any basic phone, or use this website on a smartphone or computer."
+      ],
+      [
+        "Which languages can I use?",
+        "The app is in English and Arabic today. Dinka and Nuer are planned next. You can record a voice note in any language you speak."
+      ],
+      [
+        "Can I report for a neighbour?",
+        "Yes. Say whose home is flooded and where, and the county treats it like any other report."
+      ],
+      [
+        "What if the network drops?",
+        "Your report waits on your phone and sends by itself when the signal comes back."
+      ]
+    ],
+    "county_authority": [
+      [
+        "How fast should I verify a report?",
+        "The pilot aims for under 60 minutes. Listen to the voice note, check with a local contact if you can, then verify or reject."
+      ],
+      [
+        "When should I reject a report?",
+        "When it is a duplicate, outside your county, or clearly not about flooding. The reporter gets an SMS either way."
+      ],
+      [
+        "Who sees the situation report?",
+        "You choose. Copy it into an email or message to partners such as OCHA or local NGOs."
+      ]
+    ],
+    "state_admin": [
+      [
+        "What does System health show?",
+        "Whether the database, API, report queue and SMS gateway are working, and recent problems."
+      ],
+      [
+        "How do I add a county official?",
+        "Open Users, choose Add user, pick the county authority role and the county. They get a one-time code by SMS."
+      ],
+      [
+        "Who handles counties that are not live?",
+        "The state team. Their reports appear under All reports with a note."
+      ]
+    ]
+  },
+  "auth": {
+    "accept": "I agree that my name, phone number and reports are shared with my county authority.",
+    "backToSignIn": "Back to sign in",
+    "code": "Code from the SMS",
+    "county": "County",
+    "demoSub": "Tap an account to fill it in. Password for all: {password}",
+    "demoTitle": "Demo accounts (development only)",
+    "devCode": "Development code: {code}",
+    "forgot": "Forgot password?",
+    "fullName": "Full name",
+    "haveAccount": "Already have an account?",
+    "illustration": "A person holding a phone above floodwater",
+    "joinTitle1": "Join",
+    "joinTitle2": "Gel Abor",
+    "leftText": "Report a flood by voice or text and reach your county authority in minutes.",
+    "leftTitle1": "When the water rises,",
+    "leftTitle2": "your phone is the link.",
+    "login": "Sign in",
+    "newPassword": "New password",
+    "noAccount": "No account yet?",
+    "password": "Password",
+    "payam": "Payam (village area)",
+    "payamNotSure": "Not sure",
+    "phone": "Phone number",
+    "phoneSms": "Phone number (for SMS updates)",
+    "resetDone": "Password changed. Sign in with the new one.",
+    "resetSub": "We send a code to your phone by SMS.",
+    "resetTitle": "Reset your password",
+    "sendCode": "Send code",
+    "setPassword": "Set new password",
+    "signInCaps": "SIGN IN",
+    "signUp": "Sign up",
+    "welcome": "Welcome to Gel Abor.",
+    "welcomeBack": "Welcome back",
+    "backHome": "Back to home",
+    "google": "Continue with Google",
+    "or": "or",
+    "googleSoon": "Google sign-in is not set up yet. Use your phone number and password for now.",
+    "googleLinked": "Signed in with Google as {email}. Add your phone and county to finish.",
+    "signInSub": "Sign in to report a flood or follow up on your reports.",
+    "createOne": "Create one",
+    "joinTitle": "Create your account",
+    "joinSub": "Sign up once, then report from any phone.",
+    "acceptA": "I accept the",
+    "acceptB": "and",
+    "createAccount": "Create account"
+  },
+  "home": {
+    "home": "Home",
+    "how": "How it works",
+    "feat": "Features",
+    "faq": "FAQ",
+    "signin": "Sign in",
+    "report": "Get started",
+    "dashboard": "My dashboard",
+    "eyebrow": "Flood reporting for Jonglei State",
+    "h1a": "Report a flood.",
+    "h1b": "Reach your county in minutes.",
+    "lead": "Record a voice note or send a short text, and Gel Abor passes it to your county authority by SMS, then tells you when they act.",
+    "cta": "Start your report",
+    "cta2": "See how it works",
+    "howT": "How a report travels",
+    "howS": "From the riverbank to the county office, and back to your phone.",
+    "steps": [
+      [
+        "You speak or text",
+        "Record a voice note, or type a few words about what you see and where."
+      ],
+      [
+        "The county checks it",
+        "Someone at the county office listens to your report and confirms it."
+      ],
+      [
+        "You get an SMS back",
+        "Each time something happens with your report, your phone gets a message."
+      ]
+    ],
+    "phT": "When the water rises, villages are cut off",
+    "phB": "Roads to homes and cattle camps can stay under water for weeks, and the trip to the county office can take days. Often the only link left is a phone.",
+    "phAlt": "Aerial view of a village with thatched huts surrounded by floodwater",
+    "featT": "What it does",
+    "fgA": "For people reporting",
+    "fgB": "For county and state staff",
+    "features": [
+      [
+        "Your location goes with the report",
+        "With GPS on, the app adds it. With GPS off, you pick your village from the list."
+      ],
+      [
+        "Made for weak signal",
+        "It runs on 2G. If the network drops, the report waits on your phone and sends when the signal comes back."
+      ],
+      [
+        "A receipt you can show",
+        "Every report gets a receipt with a code. An NGO worker or official can check that it is real."
+      ],
+      [
+        "An SMS within a minute",
+        "The county office gets a text less than 60 seconds after a report comes in."
+      ],
+      [
+        "County dashboard",
+        "Check reports, see them on a map, and write the daily situation report."
+      ],
+      [
+        "State view",
+        "All Jonglei counties on one page, plus a page that shows whether SMS and voice are working."
+      ]
+    ],
+    "faqT": "Questions people ask",
+    "faqSub": "More answers are on the",
+    "helpPage": "Help page",
+    "faqs": [
+      [
+        "Do I need a smartphone?",
+        "No. You can report by voice call, SMS or USSD from any basic phone, or use this website on a smartphone or computer."
+      ],
+      [
+        "Which languages can I use?",
+        "The app is in English and Arabic today. Dinka and Nuer are planned next. You can already record a voice note in any language you speak, because officials listen to the recording itself."
+      ],
+      [
+        "Can I report for a neighbour?",
+        "Yes. Say whose home is flooded and where in your voice note, and the county treats it like any other report."
+      ],
+      [
+        "Who can see my report?",
+        "Only the county authority for your area and the state administrators."
+      ]
+    ],
+    "foot": "A flood reporting tool for Twic East and the rest of Jonglei State.",
+    "helpL": "Help",
+    "priv": "Privacy policy",
+    "terms": "Terms of use",
+    "rights": "© 2027 Gel Abor. All rights reserved.",
+    "fc1": "Gel Abor",
+    "fc2": "Get started",
+    "fc3": "Help",
+    "fAcc": "Create an account",
+    "fChk": "Check a receipt"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist or has moved.",
+    "home": "Go to the home page"
+  },
+  "reporter": {
+    "homeSub": "Seen flooding? Send a report in under a minute.",
+    "newBtn": "Report a flood",
+    "latest": "Your latest report",
+    "noReports": "You have not sent a report yet.",
+    "offlineWaiting": "{n} report(s) saved on this phone, waiting for signal.",
+    "sendNow": "Send now",
+    "newTitle": "New flood report",
+    "newSub": "Three quick steps. You can send with only a voice note.",
+    "record": "Record voice note",
+    "stop": "Stop recording",
+    "recorded": "Voice note recorded ({d})",
+    "remove": "Remove",
+    "micBlocked": "The microphone is blocked. Allow it in your browser, or type instead.",
+    "describe": "What do you see? (optional if you recorded a voice note)",
+    "place": "Where is the flooding?",
+    "payamSelect": "— Select payam —",
+    "placeText": "Village or landmark (optional)",
+    "severityQ": "How serious is it?",
+    "sevHelp": {
+      "Low": "Water on roads or fields",
+      "Moderate": "Paths cut, crops at risk",
+      "High": "Water near homes",
+      "Severe": "Homes flooded, people at risk"
+    },
+    "photo": "Photo (optional)",
+    "send": "Send report",
+    "sending": "Sending…",
+    "sent": "Report {id} sent. Your county will be told by SMS.",
+    "savedOffline": "No signal. The report is saved on this phone and will send when the network is back.",
+    "myReports": "My reports",
+    "myReportsSub": "Everything you have sent",
+    "smsTitle": "SMS updates",
+    "smsSub": "The same messages sent to your phone",
+    "hello": "Hello {name}. Your reports go to the {county} County Authority.",
+    "nowT": "Seeing flooding right now?",
+    "nowB": "Tap the button and speak. Say where you are and what you see. It takes under a minute.",
+    "statMine": "My reports",
+    "statMineN": "Since you joined",
+    "statVerified": "Verified",
+    "statVerifiedN": "Checked by county officials",
+    "statWaiting": "Waiting",
+    "statWaitingN": "Not yet checked",
+    "statOffline": "Saved offline",
+    "statOfflineN": "Everything has been sent",
+    "statOfflineWait": "Will send when the signal is back",
+    "listSub": "Tap a report to see where it is in the response",
+    "noSms": "No messages yet.",
+    "steps": "Steps",
+    "stepRecord": "Record",
+    "stepDetails": "Details",
+    "stepSent": "Sent",
+    "tapRecord": "Tap to record",
+    "recordLimit": "Voice notes can be up to {max} long.",
+    "recording": "Recording… {d} · tap to stop",
+    "typeInstead": "Or type a report instead",
+    "typePlaceholder": "What do you see? Where?",
+    "continue": "Continue",
+    "sentTitle": "Report {id} sent",
+    "sentSub": "{county} County Authority gets an SMS within a minute. You'll get a message on your phone when they check it.",
+    "yourCode": "Your verification code",
+    "seeMine": "See my reports",
+    "again": "Send another",
+    "offlineTitle": "Saved on this phone",
+    "count": "{n} reports",
+    "sentAgo": "Sent {ago}",
+    "whereStands": "Where it stands",
+    "messagesAbout": "Messages about this report",
+    "messages": "Messages"
+  },
+  "county": {
+    "homeSub": "{county} County Authority. These are the reports from today.",
+    "today": "New reports today",
+    "todayNote": "{voice} by voice, {text} by text",
+    "awaiting": "Awaiting verification",
+    "awaitingNote": "{n} waiting over 1 hour",
+    "median": "Median time to verify",
+    "medianNote": "Pilot target: under {n} min",
+    "decided": "Verified today",
+    "decidedNote": "{v} verified, {r} rejected",
+    "noData": "—",
+    "latest": "Latest reports",
+    "openQueue": "Open queue",
+    "queueTitle": "Report queue",
+    "queueSub": "Every report in your county. Filter by status, click to open.",
+    "sortSeverity": "Most serious first",
+    "sortTime": "Newest first",
+    "pick": "Choose a report to see the details.",
+    "mapTitle": "Flood map",
+    "mapSub": "Reports with a location, coloured by severity. Click a pin.",
+    "range": {
+      "24h": "Last 24 hours",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days"
+    },
+    "trendsTitle": "Trends",
+    "trendsSub": "How reports and response times are moving",
+    "byChannel": "By reporting mode, today",
+    "channel": {
+      "voice": "Voice call",
+      "sms": "SMS",
+      "ussd": "USSD",
+      "webVoice": "Web voice note",
+      "webText": "Web text"
+    },
+    "sitrepTitle": "Situation report",
+    "sitrepSub": "Built from the reports in the period you choose. Copy it into an email or message for partners.",
+    "from": "From",
+    "to": "To",
+    "generate": "Write the report",
+    "reportersTitle": "Reporters",
+    "reportersSub": "Pilot reporters registered in {county}. Numbers are hidden until you give a reason.",
+    "rName": "Name",
+    "rPhone": "Phone",
+    "rPayam": "Payam",
+    "rCount": "Reports",
+    "rLast": "Last report",
+    "reveal": "Show number",
+    "revealReason": "Why do you need the full number? This is logged.",
+    "unreadable": "SMS we could not read",
+    "unreadableSub": "Messages that did not match the report format. Call the sender if needed.",
+    "oldest": "Oldest waiting {d}",
+    "caughtUp": "All caught up",
+    "rejectedN": "{n} rejected",
+    "mapClick": "Click a pin to open the report",
+    "fullMap": "Full map",
+    "queueCardSub": "Newest first. Click a row to open it.",
+    "week": "Reports this week",
+    "tracker": "Response tracker",
+    "trackerSub": "Where verified reports stand",
+    "noneVerified": "No verified reports yet.",
+    "generateSitrep": "Generate situation report",
+    "reports": "Reports",
+    "reportTitle": "Report {id}",
+    "location": "Location",
+    "noLocation": "This report has no map position. Use the place name.",
+    "bySeverity": "By severity, today",
+    "sitrepCard": "Situation report",
+    "regenerate": "Regenerate",
+    "copyText": "Copy text",
+    "pressGenerate": "Press Write the report to build it from the latest data.",
+    "reportersCount": "{n} reporters",
+    "revealTitle": "Show the full number for {name}?"
+  },
+  "state": {
+    "homeSub": "All Jonglei counties on Gel Abor.",
+    "counties": "Counties reporting",
+    "countiesNote": "Live: {names}",
+    "countiesTitle": "Counties",
+    "countiesSub": "Jonglei counties and their Gel Abor status",
+    "cName": "County",
+    "cStatus": "Status",
+    "cToday": "Reports today",
+    "cAwaiting": "Awaiting",
+    "cMedian": "Median to verify",
+    "live": "Live",
+    "notLive": "Not set up",
+    "reportsTitle": "All reports",
+    "reportsSub": "Every county. The state can verify or reject any report.",
+    "allCounties": "All counties",
+    "healthTitle": "System health",
+    "healthSub": "Checked {when}. Refreshes every 30 seconds.",
+    "healthy": "Healthy",
+    "degraded": "Degraded",
+    "events": "Recent events",
+    "noEvents": "No events recorded.",
+    "retry": "Retry failed SMS",
+    "retried": "{n} messages requeued.",
+    "usersTitle": "Users and roles",
+    "usersSub": "Each role only sees what it needs. Roles are enforced on the server.",
+    "add": "Add user",
+    "uName": "Name",
+    "uPhone": "Phone",
+    "uRole": "Role",
+    "uCounty": "County",
+    "uActive": "Active",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "created": "User added. They get a one-time code by SMS.",
+    "chooseCounty": "Choose a county",
+    "countiesOf": "{n} of {total}",
+    "countiesCardSub": "Reports and verification speed, today",
+    "details": "Details",
+    "checked30": "Checked every 30 seconds",
+    "latest": "Latest reports, all counties",
+    "latestSub": "Click a row to open it",
+    "noReports": "No reports",
+    "test": "Test",
+    "amberNote": "Median times over 60 minutes are shown in amber.",
+    "healthOnly": "Only the state administrator role can see this page.",
+    "services": "Services",
+    "eTime": "Time",
+    "eService": "Service",
+    "eEvent": "Event",
+    "accounts": "{n} accounts",
+    "uArea": "Area",
+    "active": "Active",
+    "inactive": "Inactive",
+    "whatRoles": "What each role can do",
+    "roleR": "Community reporter: submit and track own reports",
+    "roleC": "County authority: verify, respond, report for one county",
+    "roleS": "State administrator: all counties, users, system health"
+  },
+  "shell": {
+    "countyArea": "{county} County",
+    "stateArea": "Jonglei State",
+    "openMenu": "Open menu"
+  },
+  "verify": {
+    "title": "Check a flood report receipt",
+    "sub": "Scan the QR code on the receipt, or type the 8-character code printed under it. Anyone can check a receipt. No sign-in needed.",
+    "label": "Verification code",
+    "valid": "Valid receipt",
+    "validSub": "This code matches a real Gel Abor flood report.",
+    "code": "Code",
+    "report": "Report",
+    "status": "Status today",
+    "limited": "Only a few details are shown here. County officials who sign in can see the full report.",
+    "noMatch": "No match",
+    "noMatchSub": "No report has the code {code}. Check the letters on the receipt and try again, or call the county helpline."
+  }
+}
