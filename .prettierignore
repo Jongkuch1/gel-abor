@@ -1,0 +1,6 @@
+node_modules
+client/dist
+coverage
+server/uploads
+package-lock.json
+*.sql
