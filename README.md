@@ -601,7 +601,4 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 
 ## Author
 
-Jongkuch Isaac Chol Anyar<br>
-Supervisor: Mr. Emmanuel Annor
-
-Capstone project, 2027.
+Jongkuch Isaac Chol Anyar
