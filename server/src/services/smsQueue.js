@@ -8,7 +8,7 @@ const { render, MAX_ATTEMPTS } = require('../lib/smsTemplates');
 
 /**
  * Queues one outbound message.
- * db: a pg client or pool. phone: E.164 number. template: T1..T9. values: template values.
+ * db: a pg client or pool. phone: E.164 number. template: T1..T10. values: template values.
  */
 async function enqueueSms(db, { phone, template, values, reportId = null, userId = null, body }) {
   const text = body || render(template, values);

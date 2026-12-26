@@ -68,7 +68,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="fbot">
-          <span>{t('home.rights')}</span>
+          <span>{t('home.rights', { year: new Date().getFullYear() })}</span>
         </div>
       </div>
     </footer>

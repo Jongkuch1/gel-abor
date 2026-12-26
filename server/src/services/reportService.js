@@ -38,6 +38,8 @@ function toReportDto(row, viewer) {
     place: row.place_text || (row.payam === 'not given' ? 'Place not given' : row.payam),
     lat: row.lat,
     lng: row.lng,
+    locationSource: row.location_source,
+    locationAccuracyM: row.location_accuracy_m,
     severity: row.severity,
     channel: row.channel,
     description: row.description_text,
@@ -98,6 +100,34 @@ async function getReportForUser(id, user) {
   return row;
 }
 
+/**
+ * Texts the staff who must act on a new report: the county's active officers or, when the
+ * county has none, the state administrators. The person who sent the report is left out.
+ * Returns who was told: 'county', 'state' or null.
+ */
+async function alertStaff(db, { reportId, county, payam, severity, senderId }) {
+  const { rows } = await db.query(
+    `SELECT u.id, u.phone_encrypted, ro.name AS role
+       FROM users u JOIN roles ro ON ro.id = u.role_id
+      WHERE u.is_active AND u.id <> $2
+        AND ((ro.name = 'county_authority' AND u.county_id = $1) OR ro.name = 'state_admin')`,
+    [county.id, senderId]
+  );
+  const officers = rows.filter((u) => u.role === 'county_authority');
+  const staff = officers.length ? officers : rows;
+  for (const u of staff) {
+    await enqueueSms(db, {
+      phone: decryptPhone(u.phone_encrypted),
+      template: 'T10',
+      values: { reportId, payam, county: county.name, severity },
+      reportId,
+      userId: u.id,
+    });
+  }
+  if (!staff.length) return null;
+  return officers.length ? 'county' : 'state';
+}
+
 function pointFor(county, payam) {
   const p = county.payam_points && county.payam_points[payam];
   if (p)
@@ -112,9 +142,9 @@ function pointFor(county, payam) {
 }
 
 /**
- * Creates a report on any channel. Returns { report (row), duplicate, smsBody }.
+ * Creates a report on any channel. Returns { report (row), duplicate, smsBody, alerted }.
  * input: { reporterId, reporterPhone, countyId, payam, placeText, severity, channel, description,
- *          audioKey, audioUrl, audioSeconds, photoKey, gatewayRef, deviceRef, onBehalf, lat, lng }
+ *          audioKey, audioUrl, audioSeconds, photoKey, gatewayRef, deviceRef, onBehalf, lat, lng, accuracy }
  */
 async function createReport(input) {
   const result = await withTransaction(async (db) => {
@@ -138,16 +168,15 @@ async function createReport(input) {
     const held = recent.rows[0].n >= MAX_REPORTS_PER_HOUR;
 
     const payam = input.payam && county.payams.includes(input.payam) ? input.payam : 'not given';
-    const point =
-      input.lat != null && input.lng != null
-        ? { lat: input.lat, lng: input.lng }
-        : pointFor(county, payam);
+    const hasGps = input.lat != null && input.lng != null;
+    const point = hasGps ? { lat: input.lat, lng: input.lng } : pointFor(county, payam);
 
     const inserted = await db.query(
       `INSERT INTO reports
          (reporter_id, on_behalf, county_id, payam, place_text, lat, lng, severity, channel, description_text,
-          audio_key, audio_url, audio_seconds, photo_key, held_for_review, gateway_ref, device_ref)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+          audio_key, audio_url, audio_seconds, photo_key, held_for_review, gateway_ref, device_ref,
+          location_source, location_accuracy_m)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
        ON CONFLICT DO NOTHING
        RETURNING id`,
       [
@@ -168,6 +197,8 @@ async function createReport(input) {
         held,
         input.gatewayRef || null,
         input.deviceRef || null,
+        hasGps ? 'gps' : 'payam',
+        hasGps && input.accuracy != null ? Math.round(input.accuracy) : null,
       ]
     );
     if (!inserted.rows[0]) {
@@ -212,12 +243,27 @@ async function createReport(input) {
       });
       smsBody = sms.body;
     }
-    return { id, duplicate: false, smsBody };
+    // A held report waits for an officer in the queue; no SMS goes out for it.
+    const alerted = held
+      ? null
+      : await alertStaff(db, {
+          reportId: id,
+          county,
+          payam,
+          severity: input.severity,
+          senderId: input.reporterId,
+        });
+    return { id, duplicate: false, smsBody, alerted };
   });
 
   const { rows } = await query(`${REPORT_SELECT} WHERE r.id = $1`, [result.id]);
   if (!result.duplicate) smsWorker.kick();
-  return { report: rows[0], duplicate: result.duplicate, smsBody: result.smsBody || null };
+  return {
+    report: rows[0],
+    duplicate: result.duplicate,
+    smsBody: result.smsBody || null,
+    alerted: result.alerted || null,
+  };
 }
 
 /** Applies a status change for `actor` (Table 3.12). Returns the updated report row. */

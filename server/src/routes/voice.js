@@ -17,7 +17,7 @@ const { systemEvent } = require('../services/audit');
 const GLOSS = {
   V1: 'Welcome to Gel Abor. This call is recorded so the county can hear your report. To report a flood, press 1. To hear the status of your last report, press 2.',
   V2: (payams) =>
-    `Where is the flooding? ${payams.map((p, i) => `${p} ${i + 1}`).join(', ')}, not sure ${payams.length + 1}.`,
+    `Where is the flooding? ${payams.map((p, i) => `${p} ${i + 1}`).join(', ')}, not sure ${payams.length + 1}.${payams.length + 1 > 9 ? ' Then press hash.' : ''}`,
   V3: 'How serious is it? Water on roads or fields 1, paths cut or crops at risk 2, water near homes 3, homes flooded and people at risk 4.',
   V4: 'After the tone, say where you are and what you see. You have two minutes. Press hash when you finish.',
   V5: 'To send, press 1. To record again, press 2.',
@@ -44,6 +44,11 @@ function ask(id, text, numDigits = 1) {
     // GetDigits falls through on timeout; the redirect tells us no key was pressed.
     { redirect: callbackUrl('noinput=1') },
   ];
+}
+
+/** "Not sure" is one more choice after the payams, so a county with nine needs two digits. */
+function askPayam(payams) {
+  return ask('V2', GLOSS.V2(payams), payams.length + 1 > 9 ? 2 : 1);
 }
 
 function record() {
@@ -168,7 +173,7 @@ function createVoiceHandler() {
           if (digits === '1') {
             s.step = 'V2';
             s.retries = 0;
-            actions = ask('V2', GLOSS.V2(county.payams));
+            actions = askPayam(county.payams);
           } else if (digits === '2') {
             const { rows } = await query(
               `SELECT r.id, r.status FROM reports r WHERE r.reporter_id = $1 ORDER BY r.created_at DESC LIMIT 1`,
@@ -205,7 +210,7 @@ function createVoiceHandler() {
                 s.payam = 'not given';
                 s.step = 'V3';
                 return ask('V3', GLOSS.V3);
-              }) || ask('V2', GLOSS.V2(county.payams));
+              }) || askPayam(county.payams);
           }
           break;
         }

@@ -75,7 +75,8 @@ describeDb('SMS queue and retry worker (NFR4, TC27)', () => {
     const again = await request(app).post('/api/sms/retry').set(bearer(state));
     expect(again.body.requeued).toBe(0);
     const health = await request(app).get('/api/health').set(bearer(state));
-    expect(health.body.services.find((s) => s.key === 'gateway').status).toBe('Healthy');
+    // Nothing left failing, but the simulator never counts as a working gateway.
+    expect(health.body.services.find((s) => s.key === 'gateway').status).toBe('Not connected');
   });
 
   test('T8 one-time codes are never retried', async () => {

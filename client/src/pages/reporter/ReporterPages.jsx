@@ -12,27 +12,32 @@ import { ago, clock, fdt, modeLabel, placeLabel, SEV, SEVERITIES } from '../../l
 import { draftToForm, listOffline, removeOffline, saveOffline } from '../../lib/offlineQueue';
 
 /** Sends reports saved offline. Returns how many are still waiting. */
-async function flushOutbox() {
-  const drafts = await listOffline();
+async function flushOutbox(userId) {
+  // On a shared phone, only send what this person saved.
+  const drafts = (await listOffline()).filter((d) => !d.userId || d.userId === userId);
   for (const d of drafts) {
     try {
       await api('/reports', { method: 'POST', form: draftToForm(d) });
       await removeOffline(d.deviceRef);
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'network') break;
-      // A draft the server refuses (for example invalid data) would block the queue forever, so drop it.
-      await removeOffline(d.deviceRef);
+      // Only drop a draft the server says is invalid: it would block the queue forever. Anything
+      // else (no signal, signed out, server trouble) keeps the report for the next try.
+      if (err instanceof ApiError && err.status === 422) await removeOffline(d.deviceRef);
+      else break;
     }
   }
   return (await listOffline()).length;
 }
 
 function useOutbox() {
+  const { user } = useAuth();
+  const userId = user && user.id;
   const [waiting, setWaiting] = useState(0);
   const refresh = useCallback(async () => setWaiting((await listOffline()).length), []);
-  const flush = useCallback(async () => setWaiting(await flushOutbox()), []);
+  const flush = useCallback(async () => setWaiting(await flushOutbox(userId)), [userId]);
   useEffect(() => {
-    refresh();
+    if (navigator.onLine) flush();
+    else refresh();
     window.addEventListener('online', flush);
     return () => window.removeEventListener('online', flush);
   }, [refresh, flush]);
@@ -239,17 +244,62 @@ function Recorder({ value, onChange }) {
 
 const SEV_HINT = { Low: 'reporter.sevHelp.Low', Moderate: 'reporter.sevHelp.Moderate', High: 'reporter.sevHelp.High', Severe: 'reporter.sevHelp.Severe' };
 
+/** Optional GPS fix for the report. Asked for only when tapped, and works without network. */
+function LocationField({ value, onChange }) {
+  const { t } = useI18n();
+  const [state, setState] = useState('idle');
+  function locate() {
+    if (!navigator.geolocation) return setState('failed');
+    setState('busy');
+    return navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        // A fix this loose (common on computers) says less than the payam does.
+        if (coords.accuracy > 5000) return setState('failed');
+        setState('idle');
+        return onChange({ lat: coords.latitude, lng: coords.longitude, accuracy: Math.round(coords.accuracy) });
+      },
+      () => setState('failed'),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
+    );
+  }
+  return (
+    <div aria-live="polite">
+      <p className="field" style={{ margin: '0 0 8px' }}>
+        {t('reporter.gpsTitle')}
+      </p>
+      {value ? (
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span>{t('reporter.gpsAdded', { n: value.accuracy })}</span>
+          <button type="button" className="btn btn-g" onClick={() => onChange(null)}>
+            {t('reporter.remove')}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="btn btn-g" disabled={state === 'busy'} onClick={locate}>
+          <Icon name="pin" size={18} />
+          {state === 'busy' ? t('reporter.gpsBusy') : t('reporter.gpsAdd')}
+        </button>
+      )}
+      <p className="small muted" style={{ margin: '6px 0 0' }}>
+        {state === 'failed' && !value ? t('reporter.gpsFailed') : t('reporter.gpsNote')}
+      </p>
+    </div>
+  );
+}
+
 /** New report in three steps (prototype): record, details, sent. */
 export function NewReport() {
   const { t } = useI18n();
   const { user } = useAuth();
   const toast = useToast();
+  useOutbox(); // sends saved reports if the signal returns while this page is open
   const [step, setStep] = useState(1);
   const [audio, setAudio] = useState(null);
   // payam starts blank even if the reporter has a home payam on file: a flood they are
   // reporting may not be where they live, so they choose it explicitly every time.
   const [form, setForm] = useState({ description: '', payam: '', placeText: '', severity: '' });
   const [photo, setPhoto] = useState(null);
+  const [gps, setGps] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [sent, setSent] = useState(null);
@@ -260,6 +310,7 @@ export function NewReport() {
     setStep(1);
     setAudio(null);
     setPhoto(null);
+    setGps(null);
     setSent(null);
     setForm({ description: '', payam: '', placeText: '', severity: '' });
   }
@@ -276,6 +327,8 @@ export function NewReport() {
       audio: audio ? audio.blob : null,
       audioSeconds: audio ? audio.seconds : 0,
       photo,
+      gps,
+      userId: user.id,
     };
     try {
       const d = await api('/reports', { method: 'POST', form: draftToForm(draft) });
@@ -338,6 +391,7 @@ export function NewReport() {
               {t('reporter.placeText')}
               <input className="box" value={form.placeText} onChange={set('placeText')} maxLength={120} />
             </label>
+            <LocationField value={gps} onChange={setGps} />
             <div>
               <p className="field" style={{ margin: '0 0 8px' }}>
                 {t('reporter.severityQ')}
@@ -396,7 +450,7 @@ export function NewReport() {
               {t('reporter.sentTitle', { id: sent.report.id })}
             </h2>
             <p className="muted" style={{ margin: 0, maxWidth: 480 }}>
-              {t('reporter.sentSub', { county: sent.report.county })}
+              {t(`reporter.sentSub.${sent.alerted || 'queue'}`, { county: sent.report.county })}
             </p>
             {sent.smsBody && (
               <div className="sms" style={{ maxWidth: 460, textAlign: 'start' }}>

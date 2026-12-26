@@ -108,7 +108,7 @@ function createRouter() {
         where.push(`r.county_id = $${params.length}`);
       }
       const { rows } = await query(
-        `SELECT r.id, r.lat, r.lng, r.severity, r.status, r.payam, r.place_text, r.channel, r.created_at, c.name AS county
+        `SELECT r.id, r.lat, r.lng, r.severity, r.status, r.payam, r.place_text, r.channel, r.created_at, r.location_source, c.name AS county
            FROM reports r JOIN counties c ON c.id = r.county_id
           WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC`,
         params
@@ -154,6 +154,7 @@ function createRouter() {
             place: r.place_text || r.payam,
             county: r.county,
             channel: r.channel,
+            locationSource: r.location_source,
             createdAt: r.created_at,
           },
         })),

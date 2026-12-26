@@ -126,7 +126,7 @@ export function StaffReport({ base, state = false }) {
         <div style={{ flex: '1.2 1 420px' }}>
           <Card title={t('county.location')}>
             <div style={{ marginTop: 16 }}>
-              {r.lat != null ? <FloodMap single={{ id: r.id, lat: r.lat, lng: r.lng, severity: r.severity, place: placeLabel(r, t) }} /> : <p className="muted">{t('county.noLocation')}</p>}
+              {r.lat != null ? <FloodMap single={{ id: r.id, lat: r.lat, lng: r.lng, severity: r.severity, place: placeLabel(r, t), locationSource: r.locationSource }} /> : <p className="muted">{t('county.noLocation')}</p>}
             </div>
           </Card>
         </div>

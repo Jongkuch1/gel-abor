@@ -161,6 +161,11 @@ export default function ReportDetail({ data, full = false, openPath, onChanged }
         {t('detail.from', { who: r.reporter.name })} · <span className="ltr">{r.reporter.phone}</span> · {fdt(r.createdAt, lang)}
         {r.payam && r.placeText && r.payam !== 'not given' ? ` · ${t('detail.payam', { payam: r.payam })}` : ''}
       </p>
+      {r.lat != null && (
+        <p className="small muted" style={{ margin: 0 }}>
+          {r.locationSource === 'gps' ? t('detail.locGps', { n: r.locationAccuracyM ?? '?' }) : t('detail.locPayam')}
+        </p>
+      )}
       <p style={{ margin: 0, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <span className="small muted">
           {t('detail.receiptCode')}{' '}

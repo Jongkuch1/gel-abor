@@ -9,11 +9,13 @@ const LONGEST = {
   status: 'Awaiting',
   date: '30 Sept 2027',
   otp: '123456',
+  payam: 'Nyainthokmalual',
+  severity: 'not_given',
   text: 'x'.repeat(200),
 };
 
 describe('SMS templates (Appendix I, NFR9, NFR17)', () => {
-  test.each(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9'])(
+  test.each(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'])(
     '%s fits in one 160-character SMS',
     (t) => {
       const body = render(t, LONGEST);

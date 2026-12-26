@@ -134,7 +134,9 @@ describeDb('users and roles (UC6, TC26)', () => {
   test('health is detailed for the state and there is a public liveness check', async () => {
     expect((await request(app).get('/api/health/live')).body).toEqual({ ok: true });
     const h = await request(app).get('/api/health').set(bearer(state));
-    expect(h.body.services.map((s) => s.key)).toEqual(['database', 'api', 'queue', 'gateway']);
+    expect(h.body.services.map((s) => s.key)).toEqual(['database', 'api', 'queue', 'gateway', 'voice']);
+    // Tests run on the simulator, so no calls can come in and the page must say so.
+    expect(h.body.services.find((s) => s.key === 'voice').status).toBe('Not connected');
   });
 
   test('public county list for the registration form', async () => {

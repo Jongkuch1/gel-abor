@@ -14,11 +14,11 @@ const PAGES = {
   "sections": [
    [
     "Send a flood report",
-    "<p>There are four ways to report. Use whichever works on your phone.</p><ul><li><b>This website or the app.</b> Sign in, press <b>Start your report</b>, then record a voice note or type a few words. Add a photo if you have one.</li><li><b>SMS from any phone.</b> Send <b>FLOOD</b>, your payam, a number from 1 to 4 for how serious it is, then what you see, to <b>8080</b>. Example: <span class=\"code\">FLOOD KONGOR 3 water near homes</span></li><li><b>USSD.</b> Dial the Gel Abor USSD code that your county office shares, choose <b>1 Report a flood</b> and follow the menu.</li><li><b>Voice note in any language.</b> County officials listen to the recording itself, so you can speak Dinka, Nuer, Arabic or English.</li></ul><p>How serious: 1 water on roads or fields, 2 paths cut or crops at risk, 3 water near homes, 4 homes flooded and people at risk.</p>"
+    "<p>Today you report on this website, from a smartphone or a computer. SMS, USSD and voice calls are built but not connected to a phone network in South Sudan yet.</p><ul><li><b>This website or the app.</b> Sign in, press <b>Start your report</b>, then record a voice note or type a few words. Add a photo if you have one.</li><li><b>SMS from any phone (not open yet).</b> Send <b>FLOOD</b>, your payam, a number from 1 to 4 for how serious it is, then what you see, to <b>8080</b>. Example: <span class=\"code\">FLOOD KONGOR 3 water near homes</span></li><li><b>USSD (not open yet).</b> Dial the Gel Abor USSD code that your county office shares, choose <b>1 Report a flood</b> and follow the menu.</li><li><b>Voice note in any language.</b> County officials listen to the recording itself, so you can speak Dinka, Nuer, Arabic or English.</li></ul><p>How serious: 1 water on roads or fields, 2 paths cut or crops at risk, 3 water near homes, 4 homes flooded and people at risk.</p>"
    ],
    [
     "Check the status of your report",
-    "<p>Every report gets a number such as GA-1042 and an 8-character verification code. You get an SMS each time the county updates your report.</p><p>To ask for the status at any time, send <b>STATUS</b> and your report number or code to <b>8080</b>. Example: <span class=\"code\">STATUS GA-1042</span>. If you have the app, open <b>My reports</b>.</p>"
+    "<p>Every report gets a number such as GA-1042 and an 8-character verification code. You get an SMS each time the county updates your report.</p><p>To see the status at any time, open <b>My reports</b>. Once SMS reporting opens, you can also send <b>STATUS</b> and your report number or code to <b>8080</b>. Example: <span class=\"code\">STATUS GA-1042</span>.</p>"
    ],
    [
     "Check a receipt",
@@ -26,7 +26,7 @@ const PAGES = {
    ],
    [
     "If the network drops",
-    "<p>Reports sent from the app wait on your phone and send themselves when the signal comes back. SMS reports are sent by your phone network like any other message.</p>"
+    "<p>Reports sent from the app wait on your phone and send when the signal comes back and the app is open.</p>"
    ],
    [
     "If you are in danger now",
@@ -44,7 +44,7 @@ const PAGES = {
   "sections": [
    [
     "What we collect",
-    "<ul><li>Your phone number, so the county can send you updates. It is stored encrypted, never in plain text.</li><li>Your name, if you give it.</li><li>Your report: the voice note or text, photo if you add one, payam, how serious it is, and the time.</li><li>Your location, if your phone shares it. You can choose your village from a list instead.</li><li>If you sign in with Google, your Google account ID and the email address Google gives us.</li><li>Basic technical records: when you signed in, and which county or state account made a change to a report (the audit log).</li></ul>"
+    "<ul><li>Your phone number, so the county can send you updates. It is stored encrypted, never in plain text.</li><li>Your name, if you give it.</li><li>Your report: the voice note or text, photo if you add one, payam, how serious it is, and the time.</li><li>Your GPS position, only if you tap the button to add it. You can choose your payam from a list instead.</li><li>If you sign in with Google, your Google account ID and the email address Google gives us.</li><li>Basic technical records: when you signed in, and which county or state account made a change to a report (the audit log).</li></ul>"
    ],
    [
     "Who can use Gel Abor",
@@ -56,7 +56,7 @@ const PAGES = {
    ],
    [
     "Who can see it",
-    "<ul><li><b>You</b> see your own reports.</li><li><b>Your county authority</b> sees reports from your county, including the voice note and your phone number.</li><li><b>State administrators</b> see reports from all counties, with locations shown at payam level.</li><li>Aid partners receive only totals and maps without names or phone numbers, unless the county agrees in writing.</li><li><b>Service providers who help us run Gel Abor</b>, strictly to do that job: our SMS gateway (Africa's Talking) to deliver text messages, and, if you use \"Continue with Google\", Google to confirm your sign-in. We do not let them use your data for anything else.</li><li>We disclose personal data to a court, the police or another authority only where South Sudanese law requires it, and we tell you first unless the law forbids that.</li></ul>"
+    "<ul><li><b>You</b> see your own reports.</li><li><b>Your county authority</b> sees reports from your county, including the voice note, the map position and your name. Your phone number is hidden, but an officer can show it after typing a reason, and that is logged.</li><li><b>State administrators</b> see reports from all counties, including the map position. Your phone number stays hidden from them.</li><li>Aid partners receive only totals and maps without names or phone numbers, unless the county agrees in writing.</li><li><b>Service providers who help us run Gel Abor</b>, strictly to do that job: our SMS gateway (Africa's Talking) to deliver text messages, and, if you use \"Continue with Google\", Google to confirm your sign-in. We do not let them use your data for anything else.</li><li>We disclose personal data to a court, the police or another authority only where South Sudanese law requires it, and we tell you first unless the law forbids that.</li></ul>"
    ],
    [
     "How long we keep it",
@@ -64,7 +64,7 @@ const PAGES = {
    ],
    [
     "How we protect it",
-    "<p>Phone numbers are encrypted at rest and never shown in full to anyone except the account they belong to. All traffic to the website and app uses HTTPS. Staff sign in with their own account and a password or Google sign-in, sessions time out after a period of inactivity, and every change to a report is recorded in an audit log that cannot be edited afterwards.</p>"
+    "<p>Phone numbers are encrypted at rest and hidden on screen. Only your county authority can show a full number, and only after typing a reason that is logged. All traffic to the website and app uses HTTPS. Staff sign in with their own account and a password or Google sign-in, sessions time out after a period of inactivity, and every change to a report is recorded in an audit log that cannot be edited afterwards.</p>"
    ],
    [
     "Where your data is stored",

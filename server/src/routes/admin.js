@@ -68,18 +68,39 @@ function healthRouter() {
       status: queue.stuck ? 'Degraded' : 'Healthy',
       note: `${queue.stuck} jobs stuck, ${queue.waiting} waiting${queue.held ? `, ${queue.held} reports held for review` : ''}`,
     });
-    const gatewayName =
-      getAdapter().name === 'africastalking'
-        ? "SMS gateway (Africa's Talking)"
-        : 'SMS gateway (simulator)';
+    const live = getAdapter().name === 'africastalking';
+    const gatewayName = live ? "SMS gateway (Africa's Talking)" : 'SMS gateway (simulator)';
     const degraded = sms.retrying > 0 || sms.undeliverable > 0;
     services.push({
       key: 'gateway',
       name: gatewayName,
-      status: degraded ? 'Degraded' : 'Healthy',
+      status: degraded ? 'Degraded' : live ? 'Healthy' : 'Not connected',
       note: degraded
         ? `${sms.retrying} messages retrying, ${sms.undeliverable} undeliverable in 24 h`
-        : `All messages delivered (${sms.delivered} in 24 h)`,
+        : live
+          ? `All messages delivered (${sms.delivered} in 24 h)`
+          : 'Test simulator: messages are logged, not sent to phones',
+    });
+
+    // The gateway has no "is the line up" check, so voice is judged by the calls that reach us.
+    let calls = { total: 0, reported: 0 };
+    if (dbOk) {
+      calls = (
+        await query(
+          `SELECT count(*)::int AS total, count(report_id)::int AS reported
+             FROM voice_sessions WHERE updated_at > now() - interval '24 hours'`
+        )
+      ).rows[0];
+    }
+    services.push({
+      key: 'voice',
+      name: 'Voice line',
+      status: !live ? 'Not connected' : calls.total ? 'Healthy' : 'Not confirmed',
+      note: !live
+        ? 'No voice provider is set up, so calls cannot come in'
+        : calls.total
+          ? `${calls.total} calls in 24 h, ${calls.reported} became reports`
+          : 'No calls in 24 h. Make a test call to confirm the line works',
     });
     const events = dbOk
       ? (

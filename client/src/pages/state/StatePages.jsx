@@ -82,7 +82,7 @@ function HealthList({ services }) {
               </p>
             </div>
             <span className="chip" style={{ background: ok ? '#DCFCE7' : '#E0F2FE', color: ok ? '#166534' : '#0C4A6E' }}>
-              {ok ? t('state.healthy') : t('state.degraded')}
+              {ok ? t('state.healthy') : s.status === 'Degraded' ? t('state.degraded') : s.status === 'Not connected' ? t('state.notConnected') : t('state.notConfirmed')}
             </span>
           </div>
         );

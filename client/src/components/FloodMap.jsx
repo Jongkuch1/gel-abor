@@ -14,10 +14,10 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
-function pinIcon(label, severity, on) {
+function pinIcon(label, severity, on, approx) {
   const colour = (SEV[severity] || SEV.not_given)[2];
   return L.divIcon({
-    className: `lpin${on ? ' on' : ''}`,
+    className: `lpin${on ? ' on' : ''}${approx ? ' approx' : ''}`,
     iconSize: [0, 0],
     html: `<div><span>${escapeHtml(label)}</span><svg width="26" height="32" viewBox="0 0 26 32" aria-hidden="true"><path d="M13 31s11-11 11-19A11 11 0 0 0 2 12c0 8 11 19 11 19z" fill="${colour}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12" r="4" fill="#fff"/></svg></div>`,
   });
@@ -41,7 +41,7 @@ export default function FloodMap({ data, selectedId, onSelect, big = false, sing
     if (single) {
       return single.lat == null
         ? []
-        : [{ geometry: { coordinates: [single.lng, single.lat] }, properties: { id: single.id, severity: single.severity, place: single.place } }];
+        : [{ geometry: { coordinates: [single.lng, single.lat] }, properties: { id: single.id, severity: single.severity, place: single.place, locationSource: single.locationSource } }];
     }
     return (data && data.features) || [];
   }, [data, single]);
@@ -60,7 +60,7 @@ export default function FloodMap({ data, selectedId, onSelect, big = false, sing
           <Recentre center={center} zoom={zoom} />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <GeoJSON data={BORDER} style={{ color: '#94A3B8', weight: 1.2, fillOpacity: 0 }} interactive={false} />
           <GeoJSON data={RIVERS} style={{ color: '#60A5FA', weight: 3, opacity: 0.9 }} interactive={false} />
@@ -76,7 +76,7 @@ export default function FloodMap({ data, selectedId, onSelect, big = false, sing
             <Marker
               key={f.properties.id}
               position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
-              icon={pinIcon(f.properties.place, f.properties.severity, selectedId === f.properties.id)}
+              icon={pinIcon(f.properties.place, f.properties.severity, selectedId === f.properties.id, f.properties.locationSource !== 'gps')}
               eventHandlers={onSelect ? { click: () => onSelect(f.properties.id) } : undefined}
               title={`${f.properties.place}, ${t(`severity.${f.properties.severity}`)}`}
               keyboard
@@ -91,6 +91,7 @@ export default function FloodMap({ data, selectedId, onSelect, big = false, sing
             {t(`severity.${k}`)}
           </span>
         ))}
+        {features.some((f) => f.properties.locationSource !== 'gps') && <span className="muted">{t('map.approx')}</span>}
       </div>
     </div>
   );

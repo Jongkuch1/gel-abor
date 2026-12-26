@@ -57,12 +57,29 @@ function makeUpload() {
   ]);
 }
 
+// Rough box around South Sudan, and the loosest GPS fix still better than a payam centre.
+const inSouthSudan = (lat, lng) => lat >= 3.4 && lat <= 12.3 && lng >= 23.4 && lng <= 36;
+const MAX_ACCURACY_M = 5000;
+
+/**
+ * GPS position sent with a report, or {} when it is missing or unusable. A bad position never
+ * blocks the report: it falls back to the payam.
+ */
+function gpsFrom({ lat, lng, accuracy }) {
+  if (lat == null || lng == null || !inSouthSudan(lat, lng)) return {};
+  if (accuracy != null && accuracy > MAX_ACCURACY_M) return {};
+  return { lat, lng, accuracy };
+}
+
 const createSchema = z.object({
   payam: z.string().trim().max(40).optional(),
   placeText: z.string().trim().max(120).optional(),
   severity: z.enum(SEVERITIES, { errorMap: () => ({ message: 'Choose how serious it is.' }) }),
   description: z.string().trim().max(1000).optional(),
   deviceRef: z.string().uuid().optional(),
+  lat: z.coerce.number().optional().catch(undefined),
+  lng: z.coerce.number().optional().catch(undefined),
+  accuracy: z.coerce.number().min(0).optional().catch(undefined),
   // Same cap as a phone call recording (config.voice.maxSeconds / VOICE_MAX_SECONDS): the web
   // and app recorder enforces it client-side too, but the server never trusts that alone.
   audioSeconds: z.coerce.number().int().min(0).max(config.voice.maxSeconds).optional(),
@@ -144,12 +161,14 @@ function createRouter() {
         audioSeconds: audio ? body.audioSeconds || null : null,
         photoKey: photo ? path.relative(config.uploadDir, photo.path) : null,
         deviceRef: body.deviceRef,
+        ...gpsFrom(body),
       });
       if (result.duplicate) removeUploaded(files);
       res.status(result.duplicate ? 200 : 201).json({
         report: toReportDto(result.report, req.user),
         duplicate: result.duplicate,
         smsBody: result.smsBody,
+        alerted: result.alerted,
       });
     } catch (err) {
       removeUploaded(files);

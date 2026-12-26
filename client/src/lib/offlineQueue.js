@@ -37,6 +37,11 @@ export function draftToForm(d) {
   if (d.payam) form.set('payam', d.payam);
   if (d.placeText) form.set('placeText', d.placeText);
   if (d.description) form.set('description', d.description);
+  if (d.gps) {
+    form.set('lat', String(d.gps.lat));
+    form.set('lng', String(d.gps.lng));
+    form.set('accuracy', String(d.gps.accuracy));
+  }
   if (d.audio) {
     const ext = (d.audio.type || '').includes('mp4') ? 'm4a' : (d.audio.type || '').includes('ogg') ? 'ogg' : 'webm';
     form.set('audio', d.audio, `voice-note.${ext}`);

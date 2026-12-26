@@ -1,6 +1,6 @@
 # Gel Abor
 
-Gel Abor is a flood reporting system for Jonglei State, South Sudan. A person who sees flooding can report it from a smartphone, a basic phone or any phone that can make a call. The report goes to their county authority, who checks it on a dashboard and updates its status. Each time the status changes, the reporter gets an SMS. The state office sees every county on one screen.
+Gel Abor is a flood reporting system for Jonglei State, South Sudan. A person who sees flooding can report it from a smartphone or a computer today. Reporting by SMS, USSD and voice call is built too, but it still needs a phone provider that covers South Sudan (see [Going live](#going-live)). The report goes to their county authority, who gets an SMS about it, checks it on a dashboard and updates its status. Each time the status changes, the reporter gets an SMS. The state office sees every county on one screen.
 
 The pilot county is Twic East.
 
@@ -34,12 +34,12 @@ Jonglei floods almost every year, and since 2019 the water has stayed longer and
 
 Many people in the area do not have smartphones or mobile data, and many do not read English. A web form on its own would leave most of them out.
 
-Gel Abor lets anyone report by voice note, typed text, SMS, USSD or a voice call. The county gets every report in one queue with a map. The reporter gets a report number, a verification code and an SMS each time something happens to their report.
+Gel Abor is built to take reports by voice note, typed text, SMS, USSD or a voice call. Only the web app is open today. The county gets every report in one queue with a map. The reporter gets a report number, a verification code and an SMS each time something happens to their report.
 
 ## How it works
 
 1. A reporter sends a report. On the web app they record a voice note (or type), pick the payam and say how serious it is. From a basic phone they use SMS, USSD or a voice call.
-2. The server saves the report as Awaiting, issues a receipt with an 8-character verification code, and texts the reporter (SMS T1).
+2. The server saves the report as Awaiting, issues a receipt with an 8-character verification code, texts the reporter (SMS T1) and texts the county's officers (SMS T10). If the county has no active officer, the state administrators get the text instead.
 3. The county authority sees the report in their queue and on the flood map. They listen to the voice note, look at nearby reports and verify or reject it.
 4. When help is organised the county marks it Help sent, and later Resolved. Each step sends the reporter an SMS.
 5. The state administrator watches all nine counties, acts for counties that do not have a county authority yet, and keeps the system running.
@@ -70,7 +70,7 @@ What a community reporter sees after signing in. All signed-in pages share the s
 
 ![New flood report](docs/screenshots/newreport.png)
 
-The first of three steps, shown as numbered tabs (Record, Details, Sent). The reporter taps the large blue microphone ("Tap to record") and speaks for up to two minutes, saying where they are and what they see. The timer shows while it records. "Or type a report instead" opens a text box for people who prefer to write, and the Continue button becomes active once there is a voice note or text. On the next step they choose the payam, how serious it is and an optional photo, then send.
+The first of three steps, shown as numbered tabs (Record, Details, Sent). The reporter taps the large blue microphone ("Tap to record") and speaks for up to two minutes, saying where they are and what they see. The timer shows while it records. "Or type a report instead" opens a text box for people who prefer to write, and the Continue button becomes active once there is a voice note or text. On the next step they choose the payam, can add their GPS position, and choose how serious it is and an optional photo, then send.
 
 ### Receipt
 
@@ -100,13 +100,13 @@ A larger map of the county with buttons to show the last 24 hours, 7 days or 30 
 
 ![State overview](docs/screenshots/state.png)
 
-The state administrator's dashboard, titled "Overview · Jonglei State", with an "All reports" button. The top row shows new reports today, awaiting verification, how many of the nine counties are reporting (and which are live) and the median time to verify. The Counties table lists all nine counties with today's reports, how many are waiting, the median time to verify and a status badge (Live, Testing or Not set up). Beside it, the System health card shows the database, API, report queue and SMS gateway, each marked Healthy or not. At the bottom is a table of the latest reports from all counties.
+The state administrator's dashboard, titled "Overview · Jonglei State", with an "All reports" button. The top row shows new reports today, awaiting verification, how many of the nine counties are reporting (and which are live) and the median time to verify. The Counties table lists all nine counties with today's reports, how many are waiting, the median time to verify and a status badge (Live, Testing or Not set up). Beside it, the System health card shows the database, API, report queue, SMS gateway and voice line, each marked Healthy or not. At the bottom is a table of the latest reports from all counties.
 
 ### System health
 
 ![System health](docs/screenshots/health.png)
 
-Only the state administrator can open this page. The Services card shows when it last checked and refreshes every 30 seconds. Each service (database, API, report queue and the SMS gateway, which shows as "simulator" when no Africa's Talking key is set) has its own row with a green tick, a short note such as the response time, and a Healthy or Degraded badge. The dark "Retry failed SMS" button pushes failed messages back into the queue. Below that is a list of recent system events.
+Only the state administrator can open this page. The Services card shows when it last checked and refreshes every 30 seconds. Each service (database, API, report queue, SMS gateway and voice line) has its own row with a short note, such as the response time, and a badge. With no Africa's Talking key set, SMS and voice show as Not connected, because nothing is really sent. The voice line is judged by the calls that arrived in the last 24 hours, and shows Not confirmed when there were none. The dark "Retry failed SMS" button pushes failed messages back into the queue. Below that is a list of recent system events.
 
 ## Features by role
 
@@ -115,7 +115,7 @@ There are three roles. Each one lands on its own dashboard after sign-in, and th
 ### Community reporter (`/reporter`)
 
 - Home: a greeting, a large microphone button to start a report, and counts for my reports, verified, waiting and saved offline. If reports were saved while offline, a "Send now" button appears.
-- New report: three steps (record, details, sent). Record a voice note in the browser (or type instead), choose the payam, type a nearby place, choose how serious it is and add a photo if there is one. When it is sent, the screen shows the report number and the verification code.
+- New report: three steps (record, details, sent). Record a voice note in the browser (or type instead), choose the payam, add a GPS position if they want to, type a nearby place, choose how serious it is and add a photo if there is one. When it is sent, the screen shows the report number and the verification code.
 - My reports: every report with its status and a step bar (Awaiting, Verified, Help sent, Resolved). Opening one shows the full history.
 - SMS updates: a copy of every SMS the system sent to this reporter, with delivery status.
 - Receipt: each report has a receipt page with the code, a QR code, a print button and a PDF download.
@@ -131,7 +131,7 @@ A county authority only sees reports from their own county.
 - Report queue: all reports from the county, filtered by status. The report view has the voice note player, the place on a map, reports close by from the 24 hours either side (to spot duplicates) and the full status history.
 - Changing status: verify, reject (a reason is required), mark help sent or mark resolved. If two officers act on the same report at once, the second gets a clear message instead of overwriting the first.
 - Check a receipt: type a code from a reporter's receipt to find the report.
-- Flood map: every report on a Leaflet map with OpenStreetMap tiles, the South Sudan border and the Nile. Pins are coloured by severity.
+- Flood map: every report on a Leaflet map with OpenStreetMap tiles, the South Sudan border and the Nile. Pins are coloured by severity. A solid pin is a GPS position from the reporter's phone; a faded pin is approximate, near the middle of the payam.
 - Trends: reports per day for the week, by severity and by channel (voice, SMS, USSD, web).
 - Situation report: pick a date range and get a plain-text summary of verified reports by payam and severity, how many are awaiting, how many were rejected, and the median time to verify. It never includes names or phone numbers, so it can be pasted into an email to partners.
 - Reporters: the county's reporters with phone numbers partly hidden. To see a full number the officer has to type a reason, and that is written to the audit log. Below is a list of SMS messages the system could not read, so an officer can deal with them.
@@ -144,7 +144,7 @@ A county officer can also send a report on behalf of someone who came to the off
 - Overview: reports today, awaiting verification, how many counties are reporting and the median time to verify across the state, with a county table, a health summary and the latest reports.
 - Counties: all nine Jonglei counties with report counts and whether each one is live, in testing or not set up.
 - All reports: the same queue as the county, for the whole state. The state administrator can only change a report's status when its county has no live county authority, and that is recorded as a fallback action.
-- System health: checks the database, API, report queue and SMS gateway, shows reports held for review and failed messages, and has a button to retry failed SMS.
+- System health: checks the database, API, report queue, SMS gateway and voice line, shows reports held for review and failed messages, and has a button to retry failed SMS.
 - Users: create county authority, state administrator and reporter accounts, deactivate accounts, and see what each role can do.
 - Audit log: every status change, user change and export, in order, with who did it and when.
 
@@ -207,6 +207,7 @@ Resolved and Rejected are final. Nobody can verify or update a report they sent 
 | T7 | Reply to an SMS the system could not read |
 | T8 | One-time code for a password reset |
 | T9 | Notice from the county |
+| T10 | To county officers (or the state): a new report came in. It never names the reporter |
 
 Every English template fits in one 160-character SMS. A test checks this using the longest possible values.
 
@@ -216,7 +217,7 @@ A real T1 message, sent by texting `FLOOD KONGOR 3 water near homes` to the app'
 
 Outgoing SMS go into a queue in the database. A worker sends them and retries failed ones 2 minutes, 10 minutes, 1 hour, 6 hours and 24 hours after the first try. After the last retry the message is marked undeliverable. A delivered message is never sent again. The worker claims messages with `FOR UPDATE SKIP LOCKED`, so two workers never send the same one.
 
-A phone that sends more than 10 reports in an hour has its new reports held for review, and no SMS goes out for them until an officer looks.
+A phone that sends more than 10 reports in an hour has its new reports held for review, and no SMS goes out for them, to the reporter or the county, until an officer looks.
 
 ## Receipts and verification codes
 
@@ -301,7 +302,7 @@ app-source/
 │           └── state/           state pages
 ├── server/                      Express API
 │   ├── db/
-│   │   ├── migrations/          001_initial_schema.sql, 002_google_sign_in.sql, 003_counties_reference_data.sql
+│   │   ├── migrations/          001 to 004: tables, Google sign-in, counties, report location
 │   │   ├── migrate.js           runs migrations (--reset drops everything first)
 │   │   ├── seed.js              loads the demo data
 │   │   └── seedData.js          counties, payams, demo users and reports
@@ -445,7 +446,7 @@ After `npm run db:seed` these accounts exist. The password for all of them is `G
 | --- | --- | --- | --- |
 | Community reporter (Twic East) | Nyandeng Akech | +211920000001 | `/reporter` |
 | County authority (Twic East) | Akol Mading | +211920000101 | `/county` |
-| State administrator | Deng Alor | +211920000201 | `/state` |
+| State administrator | Jonglei test administrator | +211920000201 | `/state` |
 
 `npm run db:seed` loads these login accounts but, deliberately, no reports: a fresh install starts with real counties and working demo logins, but nothing that looks like it already happened. Run `npm run db:seed:demo` instead to also load 12 sample reports from the prototype, more reporters, test officers for other counties, and the sample reports' receipts, status history and SMS messages. Every phone number in the seed is made up.
 
@@ -470,7 +471,7 @@ All routes are under `/api`. Requests and responses are JSON, except report uplo
 
 | Method | Path | Who | What it does |
 | --- | --- | --- | --- |
-| POST | `/reports` | reporter, county | New report (multipart: severity, payam, place, description, audio, photo, deviceRef) |
+| POST | `/reports` | reporter, county | New report (multipart: severity, payam, place, lat, lng, accuracy, description, audio, photo, deviceRef) |
 | GET | `/reports/mine` | reporter, county | Reports I sent |
 | GET | `/reports` | county, state | Report queue with filters (only their county for county users) |
 | GET | `/reports/:id` | owner or staff | One report |
@@ -519,14 +520,14 @@ Errors come back as JSON with a plain message the UI can show as it is, for exam
 
 ## Database
 
-The schema is in `server/db/migrations/` (`001_initial_schema.sql`, plus `002_google_sign_in.sql` and `003_counties_reference_data.sql`).
+The schema is in `server/db/migrations/` (`001_initial_schema.sql`, plus `002_google_sign_in.sql`, `003_counties_reference_data.sql` and `004_report_location_and_bor_payams.sql`).
 
 | Table | What it holds |
 | --- | --- |
 | `roles` | reporter, county_authority, state_admin |
 | `counties` | The nine Jonglei counties, their payams and payam coordinates, centre point and status (live, test, not set up) |
 | `users` | Role, county, home payam, encrypted phone, phone hash, password hash, Google account ID/email, language, lockout fields, token version |
-| `reports` | ID (`GA-1043`), reporter, county, payam, place, coordinates, severity, channel, text, audio, photo, status, held flag, gateway and device references |
+| `reports` | ID (`GA-1043`), reporter, county, payam, place, coordinates and where they came from (GPS or payam), severity, channel, text, audio, photo, status, held flag, gateway and device references |
 | `status_changes` | Every status change, who made it, the reason and the note |
 | `receipts` | One per report: verification code, issue time, lookup count |
 | `flood_events` | Groups reports into a named flood event |
@@ -544,7 +545,7 @@ npm run db:up        # the integration tests need Postgres
 npm test             # server (Jest), then client (Vitest)
 ```
 
-The server has 125 tests. Unit tests cover the lifecycle rules, the SMS parser, the USSD menu, SMS template lengths, verification codes, phone encryption and the retry schedule. Integration tests run the real Express app against the `gelabor_test` database with Supertest, covering sign-in and lockout, Google sign-in, role and county scope, creating reports, receipts, staff actions, the SMS worker and the webhooks. If `DATABASE_URL_TEST` is empty, the integration tests are skipped.
+The server has 135 tests. Unit tests cover the lifecycle rules, the SMS parser, the USSD menu, SMS template lengths, verification codes, phone encryption and the retry schedule. Integration tests run the real Express app against the `gelabor_test` database with Supertest, covering sign-in and lockout, Google sign-in, role and county scope, creating reports, county alerts, GPS positions, receipts, staff actions, the SMS worker and the webhooks. If `DATABASE_URL_TEST` is empty, the integration tests are skipped.
 
 The client tests check that the main pages render and that each role is sent to the right dashboard.
 
@@ -556,7 +557,7 @@ For a coverage report, run `npm run test:coverage -w server`.
 
 The web app is an installable PWA. The service worker caches the app shell, so the site still opens without signal. API calls always go to the network.
 
-If a reporter sends a report while offline, it is saved on the phone in IndexedDB, voice note included. The home screen shows how many are waiting and a "Send now" button. Each saved report has a device reference, so if it gets sent twice the server only keeps one.
+If a reporter sends a report while offline, it is saved on the phone in IndexedDB, voice note included. It sends when the signal is back and the app is open, and the home screen shows how many are waiting with a "Send now" button. Each saved report has a device reference, so if it gets sent twice the server only keeps one.
 
 ### Languages
 
@@ -571,6 +572,7 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 - Sign-in, receipt lookups and the public verify page are rate limited.
 - Webhooks need a shared secret.
 - Links to voice notes and photos are signed and expire quickly.
+- A GPS position is sent only if the reporter taps to add it. Only their county and the state see it; the public receipt page does not.
 - Staff see reporters' phone numbers partly hidden. Seeing a full number needs a reason, and it is logged.
 - Staff actions are written to an audit log.
 - Situation reports and the public verify page never show phone numbers, and the public page masks the reporter's name.
@@ -580,7 +582,8 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 
 - Arabic covers the home page and menus only. Other screens fall back to English. Dinka and Nuer are planned, but need translation by native speakers from the affected communities rather than an automated pass, since getting flood instructions wrong in translation could put people at risk.
 - Voice notes are not transcribed. Officers listen to them.
-- The map uses OpenStreetMap tiles, so it needs internet. County and payam coordinates are real (OCHA COD-AB), but area-weighted centroids rather than exact village locations, and the newest payam (Pawuoi, created August 2025, after the OCHA snapshot this data is built from) uses a stand-in coordinate until the county confirms one for its new headquarters.
+- The map uses OpenStreetMap tiles, so it needs internet. County and payam coordinates are real (OCHA COD-AB), but area-weighted centroids rather than exact village locations, and the newest payam (Pawuoi, created August 2025, after the OCHA snapshot this data is built from) uses a stand-in coordinate until the county confirms one for its new headquarters. The same goes for Kolmerek, Akuaideng and Mathiang in Bor, created in June 2026.
+- The payam list for Twic East is out of date: ten more payams were created in July 2026 (Gubernatorial Order No. 50/2026) and their names still have to be confirmed with the county.
 - The Privacy policy and Terms of use are a thorough draft matched to how the app actually works, marked Draft on the page itself, but still need review by a lawyer and the county/state partners before the pilot, plus two bracketed details (hosting location, a named contact) filled in.
 - Uploads are stored on the server's disk. Running more than one server would need object storage.
 - The Dinka voice prompts are not recorded yet, so calls use English text-to-speech for now.

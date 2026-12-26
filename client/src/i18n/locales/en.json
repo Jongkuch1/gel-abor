@@ -126,7 +126,8 @@
   },
   "map": {
     "noReports": "{payam}: no reports received",
-    "note": "Map data © OpenStreetMap contributors"
+    "note": "Map data © OpenStreetMap contributors",
+    "approx": "Faded pins are approximate: near the middle of the payam."
   },
   "trends": {
     "today": "Today",
@@ -160,7 +161,9 @@
     "resolveTitle": "Resolve without sending help?",
     "system": "System",
     "verify": "Verify report",
-    "voiceNote": "Voice note"
+    "voiceNote": "Voice note",
+    "locGps": "Map pin: from the phone's GPS, within about {n} m",
+    "locPayam": "Map pin: approximate, near the middle of the payam"
   },
   "check": {
     "title": "Check a receipt",
@@ -191,7 +194,7 @@
     "reportedBy": "Reported by",
     "status": "Status today",
     "keep": "Keep this receipt. Show the verification code to county officials or aid workers so they can confirm this report is yours.",
-    "statusBySms": "To check the status by SMS, send",
+    "statusBySms": "When SMS reporting opens, you can check the status by sending",
     "to": "to",
     "notAid": "This receipt shows a report was made. It is not a promise of aid.",
     "printed": "Printed {date}",
@@ -217,7 +220,7 @@
     "reporter": [
       [
         "Do I need a smartphone?",
-        "No. You can report by voice call, SMS or USSD from any basic phone, or use this website on a smartphone or computer."
+        "For now you need a smartphone or a computer, your own or someone else's. Reporting by SMS, USSD and voice call is built, but it is not connected to a phone network in South Sudan yet."
       ],
       [
         "Which languages can I use?",
@@ -229,7 +232,7 @@
       ],
       [
         "What if the network drops?",
-        "Your report waits on your phone and sends by itself when the signal comes back."
+        "Your report waits on your phone and sends when the signal comes back and the app is open."
       ]
     ],
     "county_authority": [
@@ -249,7 +252,7 @@
     "state_admin": [
       [
         "What does System health show?",
-        "Whether the database, API, report queue and SMS gateway are working, and recent problems."
+        "Whether the database, API, report queue, SMS gateway and voice line are working, and recent problems."
       ],
       [
         "How do I add a county official?",
@@ -319,7 +322,7 @@
     "eyebrow": "Flood reporting for Jonglei State",
     "h1a": "Report a flood.",
     "h1b": "Reach your county in minutes.",
-    "lead": "Record a voice note or send a short text, and Gel Abor passes it to your county authority by SMS, then tells you when they act.",
+    "lead": "Record a voice note or type a short message. Gel Abor puts it in front of your county authority, texts them that it is there, then tells you when they act.",
     "cta": "Start your report",
     "cta2": "See how it works",
     "howT": "How a report travels",
@@ -347,19 +350,19 @@
     "features": [
       [
         "Your location goes with the report",
-        "With GPS on, the app adds it. With GPS off, you pick your village from the list."
+        "Tap once to add your GPS position, or just pick your payam from the list."
       ],
       [
         "Made for weak signal",
-        "It runs on 2G. If the network drops, the report waits on your phone and sends when the signal comes back."
+        "If the network drops, the report waits on your phone and sends when the signal comes back and the app is open."
       ],
       [
         "A receipt you can show",
         "Every report gets a receipt with a code. An NGO worker or official can check that it is real."
       ],
       [
-        "An SMS within a minute",
-        "The county office gets a text less than 60 seconds after a report comes in."
+        "An SMS for every new report",
+        "The county office is texted as soon as a report comes in, so nobody has to keep checking a screen."
       ],
       [
         "County dashboard",
@@ -367,7 +370,7 @@
       ],
       [
         "State view",
-        "All Jonglei counties on one page, plus a page that shows whether SMS and voice are working."
+        "All Jonglei counties on one page, plus a page that shows whether SMS and voice are connected and working."
       ]
     ],
     "faqT": "Questions people ask",
@@ -376,7 +379,7 @@
     "faqs": [
       [
         "Do I need a smartphone?",
-        "No. You can report by voice call, SMS or USSD from any basic phone, or use this website on a smartphone or computer."
+        "For now you need a smartphone or a computer, your own or someone else's. Reporting by SMS, USSD and voice call is built, but it is not connected to a phone network in South Sudan yet."
       ],
       [
         "Which languages can I use?",
@@ -395,7 +398,7 @@
     "helpL": "Help",
     "priv": "Privacy policy",
     "terms": "Terms of use",
-    "rights": "© 2027 Gel Abor. All rights reserved.",
+    "rights": "© {year} Gel Abor. All rights reserved.",
     "fc1": "Gel Abor",
     "fc2": "Get started",
     "fc3": "Help",
@@ -435,8 +438,8 @@
     "photo": "Photo (optional)",
     "send": "Send report",
     "sending": "Sending…",
-    "sent": "Report {id} sent. Your county will be told by SMS.",
-    "savedOffline": "No signal. The report is saved on this phone and will send when the network is back.",
+    "sent": "Report {id} sent.",
+    "savedOffline": "No signal. The report is saved on this phone and will send when the network is back and the app is open.",
     "myReports": "My reports",
     "myReportsSub": "Everything you have sent",
     "smsTitle": "SMS updates",
@@ -466,7 +469,11 @@
     "typePlaceholder": "What do you see? Where?",
     "continue": "Continue",
     "sentTitle": "Report {id} sent",
-    "sentSub": "{county} County Authority gets an SMS within a minute. You'll get a message on your phone when they check it.",
+    "sentSub": {
+      "county": "We are texting the {county} County Authority now. You'll get a message on your phone when they check it.",
+      "state": "{county} has no county officer on Gel Abor yet, so we are texting the state office. You'll get a message on your phone when they check it.",
+      "queue": "Your report is in the {county} County queue. You'll get a message on your phone when it is checked."
+    },
     "yourCode": "Your verification code",
     "seeMine": "See my reports",
     "again": "Send another",
@@ -475,7 +482,13 @@
     "sentAgo": "Sent {ago}",
     "whereStands": "Where it stands",
     "messagesAbout": "Messages about this report",
-    "messages": "Messages"
+    "messages": "Messages",
+    "gpsTitle": "Your position (optional)",
+    "gpsAdd": "Add my GPS position",
+    "gpsBusy": "Finding your position…",
+    "gpsAdded": "Position added, accurate to about {n} m.",
+    "gpsNote": "Use this only if you are at the flood. County and state staff will see the exact spot.",
+    "gpsFailed": "We could not get your position. Turn on location, or just choose your payam above."
   },
   "county": {
     "homeSub": "{county} County Authority. These are the reports from today.",
@@ -567,7 +580,7 @@
     "live": "Live",
     "notLive": "Not set up",
     "reportsTitle": "All reports",
-    "reportsSub": "Every county. The state can verify or reject any report.",
+    "reportsSub": "Every county. The state can act on reports from counties that are not live yet.",
     "allCounties": "All counties",
     "healthTitle": "System health",
     "healthSub": "Checked {when}. Refreshes every 30 seconds.",
@@ -616,7 +629,9 @@
     "auditCard": "Recent actions",
     "noAudit": "No actions recorded yet.",
     "auditAction": "Action",
-    "auditTarget": "Target"
+    "auditTarget": "Target",
+    "notConnected": "Not connected",
+    "notConfirmed": "Not confirmed"
   },
   "shell": {
     "countyArea": "{county} County",

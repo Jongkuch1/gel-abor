@@ -22,10 +22,87 @@ describeDb('report creation -> receipt -> verify -> SMS (integration)', () => {
   const smsFor = async (reportId) =>
     (
       await query(
-        `SELECT template, body, gateway_status FROM sms_messages WHERE report_id = $1 AND direction = 'out' ORDER BY id`,
+        `SELECT template, body, gateway_status FROM sms_messages WHERE report_id = $1 AND direction = 'out' AND template <> 'T10' ORDER BY id`,
         [reportId]
       )
     ).rows;
+
+  const alertsFor = async (reportId) =>
+    (
+      await query(
+        `SELECT m.body, ro.name AS role, u.phone_last3 AS last3
+           FROM sms_messages m JOIN users u ON u.id = m.user_id JOIN roles ro ON ro.id = u.role_id
+          WHERE m.report_id = $1 AND m.template = 'T10' ORDER BY u.phone_last3`,
+        [reportId]
+      )
+    ).rows;
+
+  test('a new report texts every active officer in its county, without naming the reporter', async () => {
+    const r = await createTextReport(app, rep.token);
+    const alerts = await alertsFor(r.id);
+    expect(alerts.map((a) => a.last3)).toEqual(['101', '102']);
+    expect(alerts[0].body).toBe(
+      `Gel Abor: New flood report ${r.id}. Kongor, Twic East County. Severity: High. Sign in to check it.`
+    );
+  });
+
+  test('an officer who files a report is not texted about it, and a colleague is', async () => {
+    const r = await createTextReport(app, county);
+    expect((await alertsFor(r.id)).map((a) => a.last3)).toEqual(['102']);
+  });
+
+  test('a county with no active officer alerts the state instead', async () => {
+    const r2 = await newReporter(app, '72');
+    await query(
+      `UPDATE users SET county_id = (SELECT id FROM counties WHERE name = 'Akobo') WHERE id = $1`,
+      [r2.user.id]
+    );
+    const res = await request(app)
+      .post('/api/reports')
+      .set(bearer(r2.token))
+      .field('payam', 'Walgak')
+      .field('severity', 'High')
+      .field('description', 'Water near homes');
+    expect(res.body.alerted).toBe('state');
+    const roles = (await alertsFor(res.body.report.id)).map((a) => a.role);
+    expect(roles.length).toBeGreaterThan(0);
+    expect(new Set(roles)).toEqual(new Set(['state_admin']));
+  });
+
+  describe('GPS position', () => {
+    const send = async (gps) => {
+      const { token } = await newReporter(app, '73');
+      const q = request(app)
+        .post('/api/reports')
+        .set(bearer(token))
+        .field('payam', 'Kongor')
+        .field('severity', 'High')
+        .field('description', 'Water near homes');
+      for (const [k, v] of Object.entries(gps)) q.field(k, String(v));
+      return q;
+    };
+
+    test('a phone fix is stored exactly and marked as GPS', async () => {
+      const res = await send({ lat: 7.17012, lng: 31.40034, accuracy: 18.4 });
+      expect(res.status).toBe(201);
+      expect(res.body.report).toMatchObject({ locationSource: 'gps', locationAccuracyM: 18 });
+      expect(Number(res.body.report.lat)).toBeCloseTo(7.17012, 5);
+      expect(Number(res.body.report.lng)).toBeCloseTo(31.40034, 5);
+    });
+
+    test.each([
+      ['no position', {}],
+      ['outside South Sudan', { lat: -1.95, lng: 30.06, accuracy: 10 }],
+      ['far too loose', { lat: 7.17, lng: 31.4, accuracy: 40000 }],
+      ['only half a position', { lat: 7.17 }],
+      ['not a number', { lat: 'x', lng: 'y' }],
+    ])('%s still saves the report, at the payam', async (_name, gps) => {
+      const res = await send(gps);
+      expect(res.status).toBe(201);
+      expect(res.body.report).toMatchObject({ locationSource: 'payam', locationAccuracyM: null });
+      expect(Math.abs(Number(res.body.report.lat) - 7.1805)).toBeLessThan(0.02);
+    });
+  });
 
   test('a typed web report gets a number, a receipt with a code and a queued T1 SMS', async () => {
     const res = await request(app)
