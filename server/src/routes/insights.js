@@ -12,6 +12,10 @@ const VERIFY_MINUTES = `
     FROM reports r JOIN status_changes sc ON sc.report_id = r.id AND sc.to_status = 'Verified'
    GROUP BY r.id`;
 
+// What counts as current flooding on the state map: the last 24 hours, without rejected reports.
+const FLOOD_24H = `r.created_at > now() - interval '24 hours' AND r.status <> 'Rejected'`;
+const SEVERITY_RANK = `CASE r.severity WHEN 'Severe' THEN 0 WHEN 'High' THEN 1 WHEN 'Moderate' THEN 2 WHEN 'Low' THEN 3 ELSE 4 END`;
+
 function createRouter() {
   const router = express.Router();
   // Guard each route, not the whole router: this router is mounted on /api, so router.use would
@@ -65,6 +69,9 @@ function createRouter() {
         `SELECT c.id, c.name, c.status,
                 count(r.id) FILTER (WHERE r.created_at > now() - interval '24 hours')::int AS today,
                 count(r.id) FILTER (WHERE r.status = 'Awaiting')::int AS awaiting,
+                min(r.created_at) FILTER (WHERE r.status = 'Awaiting') AS oldest,
+                count(r.id) FILTER (WHERE ${FLOOD_24H})::int AS flood_reports,
+                (array_agg(r.severity ORDER BY ${SEVERITY_RANK}) FILTER (WHERE ${FLOOD_24H}))[1] AS worst,
                 (SELECT round(percentile_cont(0.5) WITHIN GROUP (ORDER BY v.minutes)::numeric)
                    FROM (${VERIFY_MINUTES}) v WHERE v.county_id = c.id) AS median
            FROM counties c LEFT JOIN reports r ON r.county_id = c.id
@@ -76,6 +83,9 @@ function createRouter() {
         status: c.status,
         reportsToday: c.today,
         awaiting: c.awaiting,
+        oldestAwaitingAt: c.oldest,
+        floodReports: c.flood_reports,
+        worst: c.worst,
         medianMinutesToVerify: c.median == null ? null : Number(c.median),
       }));
       body.countiesReporting = body.counties.filter((c) => c.reportsToday > 0).length;

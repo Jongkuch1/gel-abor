@@ -488,7 +488,26 @@
     "gpsBusy": "Finding your position…",
     "gpsAdded": "Position added, accurate to about {n} m.",
     "gpsNote": "Use this only if you are at the flood. County and state staff will see the exact spot.",
-    "gpsFailed": "We could not get your position. Turn on location, or just choose your payam above."
+    "gpsFailed": "We could not get your position. Turn on location, or just choose your payam above.",
+    "hi": "Hello {name}",
+    "bigSub": "Tap and speak. Say where you are and what you see.",
+    "typeShort": "Type it instead",
+    "openReport": "Open report",
+    "earlier": "Earlier reports",
+    "lastSms": "Latest SMS",
+    "now": {
+      "awaiting": "The county has not checked it yet. You will get an SMS when they do.",
+      "verified": "The county has checked this report and confirmed it.",
+      "helpSent": "The county says help is being organised.",
+      "resolved": "The county has closed this report.",
+      "rejected": "The county did not accept this report. The SMS they sent gives the reason."
+    },
+    "nextTitle": "What happens after you report",
+    "next": {
+      "one": "Your report goes to the {county} County Authority.",
+      "two": "They check it. You get an SMS when they do.",
+      "three": "You get another SMS if help is organised. A report is not a promise of aid."
+    }
   },
   "county": {
     "homeSub": "{county} County Authority. These are the reports from today.",
@@ -564,7 +583,26 @@
     "reportersCount": "{n} reporters",
     "revealTitle": "Show the full number for {name}?",
     "exportCsv": "Export CSV",
-    "exporting": "Exporting…"
+    "exporting": "Exporting…",
+    "headNone": "No reports waiting for a check",
+    "headOne": "1 report to check",
+    "headMany": "{n} reports to check",
+    "severeOne": "1 is severe.",
+    "severeMany": "{n} are severe.",
+    "oldestWait": "The oldest has waited {d}.",
+    "stepsLabel": "What each report needs next",
+    "step": {
+      "check": "To check",
+      "help": "Checked, no help yet",
+      "close": "Help organised"
+    },
+    "stepEmpty": {
+      "check": "Nothing to check. New reports appear here by themselves.",
+      "help": "No checked reports are waiting for help.",
+      "close": "No reports have help being organised."
+    },
+    "mapToday": "Where, last 24 hours",
+    "medianTarget": "Median time to verify (target under {n} min)"
   },
   "state": {
     "homeSub": "All Jonglei counties on Gel Abor.",
@@ -631,12 +669,39 @@
     "auditAction": "Action",
     "auditTarget": "Target",
     "notConnected": "Not connected",
-    "notConfirmed": "Not confirmed"
+    "notConfirmed": "Not confirmed",
+    "headFlood": "Flooding reported in {n} of {total} counties",
+    "headNone": "No flooding reported in the last 24 hours",
+    "worst": {
+      "Severe": "Severe in {names}.",
+      "High": "High in {names}.",
+      "Moderate": "Moderate in {names}.",
+      "Low": "Low in {names}."
+    },
+    "mapTitle": "Worst report in each county, last 24 hours",
+    "listTitle": "Worst first",
+    "compare": "Compare counties",
+    "reportOne": "1 report",
+    "reportMany": "{n} reports",
+    "floodCount": "reports: {n}",
+    "toCheck": "{n} to check, oldest {d}",
+    "allChecked": "all checked",
+    "legendNone": "No reports",
+    "legendNotSetUp": "Not on Gel Abor yet",
+    "mapCredit": "County borders: OCHA and South Sudan NBS, via geoBoundaries.",
+    "quiet": "No flooding reported from {names}.",
+    "notSetUpNote": "{names} are not on Gel Abor yet, so flooding there would not show here.",
+    "yours": "For the state office to check ({n})",
+    "yoursSub": "These counties have no live county office on Gel Abor, so the state checks their reports.",
+    "yoursEmpty": "Nothing for the state office to check.",
+    "healthAll": "Everything is working.",
+    "healthFaults": "Needs attention: {names}."
   },
   "shell": {
     "countyArea": "{county} County",
     "stateArea": "Jonglei State",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "tabs": "Main pages"
   },
   "verify": {
     "title": "Check a flood report receipt",

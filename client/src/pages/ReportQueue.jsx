@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Card, ErrorNote, Loading, PageHead } from '../components/ui';
 import { QueueTable, StatusFilters } from '../components/ReportTable';
 import ReportDetail from '../components/ReportDetail';
@@ -31,10 +31,12 @@ export default function ReportQueue({ base, state = false }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const toast = useToast();
-  const [status, setStatus] = useState('All');
-  const [sort, setSort] = useState('time');
+  const [params] = useSearchParams();
+  // Opens on the work to do. Coming from one county on the state map, it opens on all its reports.
+  const [status, setStatus] = useState(params.get('county') ? 'All' : 'Awaiting');
+  const [sort, setSort] = useState('severity');
   const [q, setQ] = useState('');
-  const [countyId, setCountyId] = useState('');
+  const [countyId, setCountyId] = useState(params.get('county') || '');
   const [exporting, setExporting] = useState(false);
   const counties = useApi(state ? '/counties' : null);
 
@@ -70,7 +72,6 @@ export default function ReportQueue({ base, state = false }) {
           </button>
         }
       />
-      <CheckReceipt reportBase={base} />
       <Card title={t('county.reports')}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           <input className="box" style={{ flex: '1 1 220px', width: 'auto', marginTop: 0 }} placeholder={t('common.search')} aria-label={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -93,6 +94,7 @@ export default function ReportQueue({ base, state = false }) {
         <ErrorNote error={list.error} onRetry={list.reload} />
         {list.loading && !list.data ? <Loading /> : <QueueTable reports={(list.data && list.data.reports) || []} showCounty={state} onOpen={(rid) => navigate(`${base}/${rid}`)} />}
       </Card>
+      <CheckReceipt reportBase={base} />
     </>
   );
 }

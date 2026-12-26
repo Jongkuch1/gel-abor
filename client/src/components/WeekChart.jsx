@@ -4,7 +4,7 @@ import { SEV } from '../lib/format';
 const ORDER = ['Severe', 'High', 'Moderate', 'Low'];
 
 /** Stacked bars per day by severity, in the map's colours (prototype "Reports this week"). */
-export default function WeekChart({ days }) {
+export default function WeekChart({ days, height = 220 }) {
   const { t, lang } = useI18n();
   const max = Math.max(4, ...days.map((d) => d.total));
   const label = (iso, i) => {
@@ -14,7 +14,7 @@ export default function WeekChart({ days }) {
   return (
     <>
       <div
-        style={{ display: 'flex', alignItems: 'flex-end', gap: 14, height: 220, marginTop: 22, paddingBottom: 26, borderBottom: '1px solid #F1F5F9' }}
+        style={{ display: 'flex', alignItems: 'flex-end', gap: 14, height, marginTop: 22, paddingBottom: 26, borderBottom: '1px solid #F1F5F9' }}
         role="img"
         aria-label={t('trends.chartLabel')}
       >
@@ -25,9 +25,9 @@ export default function WeekChart({ days }) {
             </span>
             <div style={{ width: '100%', maxWidth: 44, display: 'flex', flexDirection: 'column-reverse', borderRadius: '6px 6px 0 0', overflow: 'hidden' }}>
               {ORDER.map((s) => (
-                <i key={s} style={{ display: 'block', height: (d.bySeverity[s] / max) * 170, background: SEV[s][2] }} />
+                <i key={s} style={{ display: 'block', height: (d.bySeverity[s] / max) * (height - 50), background: SEV[s][2] }} />
               ))}
-              <i style={{ display: 'block', height: (d.bySeverity.not_given / max) * 170, background: SEV.not_given[2] }} />
+              <i style={{ display: 'block', height: (d.bySeverity.not_given / max) * (height - 50), background: SEV.not_given[2] }} />
             </div>
             <span className="small muted" style={{ position: 'absolute', bottom: -24 }}>
               {label(d.date, i)}

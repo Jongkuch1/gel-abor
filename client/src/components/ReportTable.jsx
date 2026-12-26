@@ -6,7 +6,7 @@ export function QueueTable({ reports, showCounty = false, onOpen }) {
   const { t } = useI18n();
   return (
     <div className="scroll" style={{ marginTop: 18 }}>
-      <table className="t">
+      <table className="t rt">
         <thead>
           <tr>
             <th>{t('table.report')}</th>
@@ -27,19 +27,19 @@ export function QueueTable({ reports, showCounty = false, onOpen }) {
               onClick={() => onOpen(r.id)}
               onKeyDown={(e) => e.key === 'Enter' && onOpen(r.id)}
             >
-              <th scope="row" style={{ fontWeight: 600 }}>
+              <th scope="row" className="c-id" style={{ fontWeight: 600 }}>
                 <span className="ltr">{r.id}</span>
               </th>
-              <td>
+              <td className="c-st">
                 <StatusChip value={r.status} />
               </td>
-              {showCounty && <td>{r.county}</td>}
-              <td>{placeLabel(r, t)}</td>
-              <td>
+              {showCounty && <td className="c-co">{r.county}</td>}
+              <td className="c-pl">{placeLabel(r, t)}</td>
+              <td className="c-se">
                 <SeverityChip value={r.severity} />
               </td>
-              <td>{modeLabel(r, t)}</td>
-              <td className="muted">{ago(r.createdAt, t)}</td>
+              <td className="c-mo">{modeLabel(r, t)}</td>
+              <td className="c-ag muted">{ago(r.createdAt, t)}</td>
             </tr>
           ))}
           {!reports.length && (

@@ -4,23 +4,13 @@ import FloodMap from '../../components/FloodMap';
 import WeekChart from '../../components/WeekChart';
 import ReportDetail from '../../components/ReportDetail';
 import Icon from '../../components/Icon';
-import { QueueTable } from '../../components/ReportTable';
-import { Bars, Card, ErrorNote, Hello, Loading, PageHead, SmsBubble, Stats, StepsBar } from '../../components/ui';
+import Worklist from '../../components/Worklist';
+import { Bars, Card, ErrorNote, Headline, Loading, PageHead, SmsBubble } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useApi } from '../../lib/useApi';
-import { ago, duration, fdt, placeLabel, SEV } from '../../lib/format';
-
-/** The four stat figures shared by the county and state overviews. */
-export function statItems(s, t) {
-  return [
-    [t('county.today'), s.today.total, t('county.todayNote', { voice: s.today.voice, text: s.today.text })],
-    [t('county.awaiting'), s.awaiting.count, s.awaiting.oldestAt ? t('county.oldest', { d: duration(s.awaiting.oldestAt, t) }) : t('county.caughtUp')],
-    [t('county.decided'), s.decidedToday.verified, t('county.rejectedN', { n: s.decidedToday.rejected })],
-    [t('county.median'), s.medianMinutesToVerify == null ? '—' : t('time.min', { n: s.medianMinutesToVerify }), t('county.medianNote', { n: s.targetMinutes })],
-  ];
-}
+import { ago, duration, fdt, SEV } from '../../lib/format';
 
 /** Selected report shown beside a map (prototype "detail"). */
 export function SideDetail({ id, openBase }) {
@@ -38,82 +28,91 @@ export function SideDetail({ id, openBase }) {
   return <ReportDetail data={{ ...d.data, viewerIsStaff: true }} openPath={`${openBase}/${id}`} onChanged={(x) => d.setData(x)} />;
 }
 
-function Tracker({ reports }) {
-  const { t } = useI18n();
-  const list = reports.filter((r) => ['Verified', 'Help sent', 'Resolved'].includes(r.status)).slice(0, 4);
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 16 }}>
-      {list.map((r) => (
-        <div key={r.id}>
-          <p style={{ margin: '0 0 8px', fontWeight: 600, fontSize: 15 }}>
-            <span className="ltr">{r.id}</span> · {placeLabel(r, t)}
-          </p>
-          <StepsBar status={r.status} />
-        </div>
-      ))}
-      {!list.length && <p className="muted">{t('county.noneVerified')}</p>}
-    </div>
-  );
-}
+// The county's three open steps, in the order a report goes through them.
+const STEPS = ['Awaiting', 'Verified', 'Help sent'];
+const STEP_KEY = { Awaiting: 'check', Verified: 'help', 'Help sent': 'close' };
 
 export function CountyHome() {
   const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const stats = useApi('/stats', { refreshMs: 30000 });
-  const latest = useApi('/reports?limit=20', { refreshMs: 30000 });
-  const map = useApi('/map?range=24h');
+  const lists = {
+    Awaiting: useApi('/reports?status=Awaiting&sort=severity&limit=50', { refreshMs: 30000 }),
+    Verified: useApi('/reports?status=Verified&sort=severity&limit=50', { refreshMs: 30000 }),
+    'Help sent': useApi('/reports?status=Help%20sent&sort=severity&limit=50', { refreshMs: 30000 }),
+  };
+  const map = useApi('/map?range=24h', { refreshMs: 30000 });
   const trends = useApi('/trends?days=7');
-  const reports = (latest.data && latest.data.reports) || [];
-  const [sel, setSel] = useState(null);
-  const selected = sel || (reports.find((r) => r.status === 'Awaiting') || reports[0] || {}).id;
+  const [step, setStep] = useState('Awaiting');
+  const waiting = lists.Awaiting.data;
+  const list = lists[step];
+  const counts = (waiting && waiting.counts) || {};
+  const n = counts.Awaiting || 0;
+  const severe = waiting ? waiting.reports.filter((r) => r.severity === 'Severe').length : 0;
+  const s = stats.data;
+
+  function refresh() {
+    [...Object.values(lists), stats, map].forEach((x) => x.reload(true));
+  }
+
   return (
     <>
-      <Hello
-        title={t('nav.county.home')}
+      <Headline
+        title={!waiting ? t('nav.county.home') : n === 0 ? t('county.headNone') : t(n === 1 ? 'county.headOne' : 'county.headMany', { n })}
+        sub={
+          waiting && n > 0 && s && s.awaiting.oldestAt
+            ? `${severe ? t(severe === 1 ? 'county.severeOne' : 'county.severeMany', { n: severe }) : ''} ${t('county.oldestWait', { d: duration(s.awaiting.oldestAt, t) })}`.trim()
+            : null
+        }
         area={t('shell.countyArea', { county: user.county })}
-        sub={t('county.homeSub', { county: user.county })}
         actions={
-          <>
-            <Link className="btn btn-g" to="/county/sitrep">
-              <Icon name="file" size={18} />
-              {t('nav.county.sitrep')}
-            </Link>
-            <Link className="btn btn-o" to="/county/queue">
-              <Icon name="inbox" size={18} />
-              {t('county.openQueue')}
-            </Link>
-          </>
+          <Link className="btn btn-g" to="/county/sitrep">
+            <Icon name="file" size={18} />
+            {t('nav.county.sitrep')}
+          </Link>
         }
       />
-      <ErrorNote error={stats.error} onRetry={stats.reload} />
-      {stats.data ? <Stats items={statItems(stats.data, t)} /> : <Loading />}
-      <div className="row" style={{ alignItems: 'stretch' }}>
-        <div style={{ flex: '1.7 1 520px' }}>
-          <Card title={t('county.mapTitle')} sub={t('county.mapClick')} extra={<Link to="/county/map" className="more">{t('county.fullMap')}</Link>}>
-            <div style={{ marginTop: 16 }}>{map.data ? <FloodMap data={map.data} selectedId={selected} onSelect={setSel} /> : <Loading />}</div>
-          </Card>
+      <ErrorNote error={list.error} onRetry={list.reload} />
+      <section className="card flush">
+        <div className="wtabs" role="tablist" aria-label={t('county.stepsLabel')}>
+          {STEPS.map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={step === k} onClick={() => setStep(k)}>
+              <b>{counts[k] ?? '–'}</b>
+              <span>{t(`county.step.${STEP_KEY[k]}`)}</span>
+            </button>
+          ))}
         </div>
-        <div style={{ flex: '1 1 320px' }}>
-          <SideDetail id={selected} openBase="/county/queue" />
-        </div>
-      </div>
-      <Card title={t('county.queueTitle')} sub={t('county.queueCardSub')} extra={<Link to="/county/queue" className="more">{t('common.viewAll')}</Link>}>
-        {latest.data ? <QueueTable reports={reports.slice(0, 6)} onOpen={(id) => navigate(`/county/queue/${id}`)} /> : <Loading />}
-      </Card>
-      <div className="row">
-        <div style={{ flex: '1.3 1 440px' }}>
-          <Card title={t('county.week')}>{trends.data ? <WeekChart days={trends.data.days} /> : <Loading />}</Card>
-        </div>
-        <div style={{ flex: '1 1 320px' }}>
-          <Card title={t('county.tracker')} sub={t('county.trackerSub')}>
-            <Tracker reports={reports} />
-            <Link className="btn btn-d" to="/county/sitrep" style={{ width: '100%', marginTop: 22 }}>
-              <Icon name="file" size={18} />
-              {t('county.generateSitrep')}
-            </Link>
-          </Card>
-        </div>
+        {list.data ? (
+          <Worklist key={step} reports={list.data.reports} openBase="/county/queue" empty={t(`county.stepEmpty.${STEP_KEY[step]}`)} onChanged={refresh} />
+        ) : (
+          !list.error && <Loading />
+        )}
+      </section>
+      <div className="split">
+        <Card title={t('county.mapToday')} extra={<Link to="/county/map" className="more">{t('county.fullMap')}</Link>}>
+          <div style={{ marginTop: 16 }}>{map.data ? <FloodMap data={map.data} onSelect={(id) => navigate(`/county/queue/${id}`)} /> : <Loading />}</div>
+        </Card>
+        <Card title={t('county.week')} extra={<Link to="/county/trends" className="more">{t('nav.county.trends')}</Link>}>
+          {trends.data ? <WeekChart days={trends.data.days} height={150} /> : <Loading />}
+          <ErrorNote error={stats.error} onRetry={stats.reload} />
+          {s && (
+            <dl className="facts24">
+              <div>
+                <dt>{t('county.today')}</dt>
+                <dd>{s.today.total}</dd>
+              </div>
+              <div>
+                <dt>{t('county.decided')}</dt>
+                <dd>{s.decidedToday.verified}</dd>
+              </div>
+              <div>
+                <dt>{t('county.medianTarget', { n: s.targetMinutes })}</dt>
+                <dd>{s.medianMinutesToVerify == null ? '–' : t('time.min', { n: s.medianMinutesToVerify })}</dd>
+              </div>
+            </dl>
+          )}
+        </Card>
       </div>
     </>
   );

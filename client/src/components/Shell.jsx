@@ -36,6 +36,13 @@ const NAV = {
   ],
 };
 
+// The four pages kept in reach of the thumb on a phone. The menu button still opens all of them.
+const TABS = {
+  reporter: ['/reporter', '/reporter/new', '/reporter/reports', '/reporter/sms'],
+  county_authority: ['/county', '/county/queue', '/county/map', '/county/sitrep'],
+  state_admin: ['/state', '/state/counties', '/state/reports', '/state/health'],
+};
+
 function Bell({ role }) {
   const { t } = useI18n();
   const staff = role !== 'reporter';
@@ -162,6 +169,17 @@ export default function Shell() {
             <Outlet />
           </div>
         </main>
+        <nav className="tabbar" aria-label={t('shell.tabs')}>
+          {TABS[user.role].map((path) => {
+            const [to, icon, label, end] = items.find(([p]) => p === path);
+            return (
+              <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'on' : '')}>
+                <Icon name={icon} size={22} />
+                <span>{t(label)}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

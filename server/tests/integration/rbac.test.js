@@ -117,6 +117,15 @@ describeDb('role-based access with county scope (NFR6, TC23)', () => {
     ).toBe(403);
   });
 
+  test('the state sees the worst current flooding per county, without rejected reports', async () => {
+    const { body } = await request(app).get('/api/stats').set(bearer(state));
+    const by = Object.fromEntries(body.counties.map((c) => [c.name, c]));
+    expect(by.Fangak).toMatchObject({ floodReports: 1, worst: 'Severe' });
+    expect(by.Duk).toMatchObject({ floodReports: 1, worst: 'Moderate' });
+    // Ayod's only report was rejected as a duplicate: it counts as received, not as flooding.
+    expect(by.Ayod).toMatchObject({ reportsToday: 1, floodReports: 0, worst: null });
+  });
+
   test('only a county authority can reveal a number, with a reason, and it is logged (TC25)', async () => {
     const list = await request(app).get('/api/reporters').set(bearer(county));
     expect(list.status).toBe(200);

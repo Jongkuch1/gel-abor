@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon';
-import { QueueTable } from '../../components/ReportTable';
-import { Bars, Card, ErrorNote, Hello, Loading, PageHead, Stats } from '../../components/ui';
-import { statItems } from '../county/CountyPages';
+import JongleiMap from '../../components/JongleiMap';
+import Worklist from '../../components/Worklist';
+import { Bars, Card, ErrorNote, Headline, Loading, PageHead, SeverityChip } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { api } from '../../lib/api';
 import { useApi } from '../../lib/useApi';
 import { useToast } from '../../lib/toast';
-import { fdt } from '../../lib/format';
+import { duration, fdt } from '../../lib/format';
 
 function CountyTable({ counties }) {
   const { t } = useI18n();
@@ -91,53 +91,123 @@ function HealthList({ services }) {
   );
 }
 
+const RANK = ['Severe', 'High', 'Moderate', 'Low', 'not_given'];
+const list = (names, lang) => new Intl.ListFormat(lang === 'ar' ? 'ar' : 'en-GB', { type: 'conjunction' }).format(names);
+
+/** Counties with flooding in the last 24 hours, worst first, then the ones we have heard nothing from. */
+function FloodList({ counties, onOpen }) {
+  const { t, lang } = useI18n();
+  const flooded = counties.filter((c) => c.floodReports > 0).sort((a, b) => RANK.indexOf(a.worst) - RANK.indexOf(b.worst) || b.floodReports - a.floodReports);
+  const quiet = counties.filter((c) => !c.floodReports && c.status !== 'not_set_up').map((c) => c.name);
+  const off = counties.filter((c) => !c.floodReports && c.status === 'not_set_up').map((c) => c.name);
+  return (
+    <>
+      <ul className="clist">
+        {flooded.map((c) => (
+          <li key={c.id}>
+            <button type="button" onClick={() => onOpen(c.id)}>
+              <span className="wtop">
+                <b>{c.name}</b>
+                <SeverityChip value={c.worst} />
+              </span>
+              <span className="small muted">
+                {t(c.floodReports === 1 ? 'state.reportOne' : 'state.reportMany', { n: c.floodReports })}
+                {', '}
+                {c.awaiting ? t('state.toCheck', { n: c.awaiting, d: duration(c.oldestAwaitingAt, t) }) : t('state.allChecked')}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {quiet.length > 0 && <p className="cnote">{t('state.quiet', { names: list(quiet, lang) })}</p>}
+      {off.length > 0 && <p className="cnote">{t('state.notSetUpNote', { names: list(off, lang) })}</p>}
+    </>
+  );
+}
+
 export function StateHome() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const stats = useApi('/stats', { refreshMs: 30000 });
   const health = useApi('/health', { refreshMs: 30000 });
-  const latest = useApi('/reports?limit=6', { refreshMs: 30000 });
+  const waiting = useApi('/reports?status=Awaiting&sort=severity&limit=200', { refreshMs: 30000 });
   const s = stats.data;
+  const flooded = s ? s.counties.filter((c) => c.floodReports > 0) : [];
+  const worst = RANK.find((k) => flooded.some((c) => c.worst === k));
+  const mine = waiting.data ? waiting.data.reports.filter((r) => r.countyStatus !== 'live') : [];
+  const services = (health.data && health.data.services) || [];
+  const faults = services.filter((x) => x.status !== 'Healthy');
+  const openCounty = (id) => navigate(`/state/reports?county=${id}`);
   return (
     <>
-      <Hello
-        title={t('nav.state.home')}
+      <Headline
+        title={!s ? t('nav.state.home') : flooded.length ? t('state.headFlood', { n: flooded.length, total: s.countiesTotal }) : t('state.headNone')}
+        sub={worst && worst !== 'not_given' ? t(`state.worst.${worst}`, { names: list(flooded.filter((c) => c.worst === worst).map((c) => c.name), lang) }) : null}
         area={t('shell.stateArea')}
-        sub={t('state.homeSub')}
         actions={
-          <Link className="btn btn-o" to="/state/reports">
+          <Link className="btn btn-g" to="/state/reports">
             <Icon name="inbox" size={18} />
             {t('nav.state.reports')}
           </Link>
         }
       />
       <ErrorNote error={stats.error} onRetry={stats.reload} />
-      {!s && <Loading />}
+      {!s && !stats.error && <Loading />}
       {s && (
-        <Stats
-          items={[
-            statItems(s, t)[0],
-            statItems(s, t)[1],
-            [t('state.counties'), t('state.countiesOf', { n: s.countiesReporting, total: s.countiesTotal }), t('state.countiesNote', { names: s.liveCounties.join(', ') || '—' })],
-            statItems(s, t)[3],
-          ]}
-        />
+        <div className="split">
+          <Card title={t('state.mapTitle')}>
+            <JongleiMap counties={s.counties} onOpen={openCounty} />
+          </Card>
+          <Card title={t('state.listTitle')} extra={<Link to="/state/counties" className="more">{t('state.compare')}</Link>}>
+            <FloodList counties={s.counties} onOpen={openCounty} />
+            <dl className="facts24">
+              <div>
+                <dt>{t('county.today')}</dt>
+                <dd>{s.today.total}</dd>
+              </div>
+              <div>
+                <dt>{t('county.awaiting')}</dt>
+                <dd>{s.awaiting.count}</dd>
+              </div>
+              <div>
+                <dt>{t('county.medianTarget', { n: s.targetMinutes })}</dt>
+                <dd>{s.medianMinutesToVerify == null ? '–' : t('time.min', { n: s.medianMinutesToVerify })}</dd>
+              </div>
+            </dl>
+          </Card>
+        </div>
       )}
-      <div className="row">
-        <div style={{ flex: '1.6 1 520px' }}>
-          <Card title={t('state.countiesTitle')} sub={t('state.countiesCardSub')} extra={<Link to="/state/counties" className="more">{t('state.details')}</Link>}>
-            {s ? <CountyTable counties={s.counties} /> : <Loading />}
-          </Card>
+      <ErrorNote error={waiting.error} onRetry={waiting.reload} />
+      <section className="card flush">
+        <div className="whead">
+          <h2>{t('state.yours', { n: mine.length })}</h2>
+          <p className="muted">{t('state.yoursSub')}</p>
         </div>
-        <div style={{ flex: '1 1 320px' }}>
-          <Card title={t('state.healthTitle')} sub={t('state.checked30')} extra={<Link to="/state/health" className="more">{t('common.open')}</Link>}>
-            {health.data ? <HealthList services={health.data.services} /> : <Loading />}
-          </Card>
-        </div>
-      </div>
-      <Card title={t('state.latest')} sub={t('state.latestSub')} extra={<Link to="/state/reports" className="more">{t('nav.state.reports')}</Link>}>
-        {latest.data ? <QueueTable reports={latest.data.reports} showCounty onOpen={(id) => navigate(`/state/reports/${id}`)} /> : <Loading />}
-      </Card>
+        {waiting.data ? (
+          <Worklist
+            reports={mine}
+            openBase="/state/reports"
+            showCounty
+            empty={t('state.yoursEmpty')}
+            onChanged={() => {
+              waiting.reload(true);
+              stats.reload(true);
+            }}
+          />
+        ) : (
+          !waiting.error && <Loading />
+        )}
+      </section>
+      {services.length > 0 && (
+        <Link to="/state/health" className="hline">
+          <Icon name={faults.length ? 'alert' : 'check'} size={20} color={faults.length ? '#92400E' : '#166534'} width={2} />
+          <span>
+            <b>{t('state.healthTitle')}</b>{' '}
+            {faults.length ? t('state.healthFaults', { names: list(faults.map((x) => x.name), lang) }) : t('state.healthAll')}
+          </span>
+          <span className="more">{t('common.open')}</span>
+        </Link>
+      )}
     </>
   );
 }

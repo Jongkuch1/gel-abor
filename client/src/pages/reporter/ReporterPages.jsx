@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { DemoNote } from '../../components/Demo';
 import Icon from '../../components/Icon';
 import { ReceiptButton } from '../../components/ReportDetail';
-import { Card, ErrorNote, Hello, Loading, PageHead, SeverityChip, SmsBubble, StatusChip, StepsBar, Stats, WaveBars, Chip } from '../../components/ui';
+import { Card, ErrorNote, Headline, Loading, PageHead, SeverityChip, SmsBubble, StatusChip, StepsBar, WaveBars, Chip } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useApi } from '../../lib/useApi';
 import { useToast } from '../../lib/toast';
-import { ago, clock, fdt, modeLabel, placeLabel, SEV, SEVERITIES } from '../../lib/format';
+import { ago, clock, fdt, modeLabel, placeLabel, SEV, SEVERITIES, statusKey, stepOf } from '../../lib/format';
 import { draftToForm, listOffline, removeOffline, saveOffline } from '../../lib/offlineQueue';
 
 /** Sends reports saved offline. Returns how many are still waiting. */
@@ -44,8 +44,6 @@ function useOutbox() {
   }, [refresh, flush]);
   return { waiting, flush };
 }
-
-const DONE = ['Verified', 'Help sent', 'Resolved'];
 
 /** List of the reporter's reports as cards with the progress bar (prototype "myList"). */
 function MyList({ reports, selected }) {
@@ -87,31 +85,68 @@ function SmsList({ messages }) {
   );
 }
 
+/** The newest report: where it is now, in words and as four steps. */
+function LatestReport({ report: r }) {
+  const { t } = useI18n();
+  const at = stepOf(r.status);
+  const rejected = r.status === 'Rejected';
+  return (
+    <section className="card latest">
+      <div className="wtop">
+        <h2>{t('reporter.latest')}</h2>
+        <SeverityChip value={r.severity} />
+      </div>
+      <p className="lplace">{placeLabel(r, t)}</p>
+      <p style={{ margin: '2px 0 0' }}>{r.description || modeLabel(r, t)}</p>
+      {!rejected && (
+        <ol className="track">
+          {['reported', 'verified', 'helpOrganised', 'resolved'].map((k, i) => (
+            <li key={k} className={i <= at ? 'done' : ''} aria-current={i === at ? 'step' : undefined}>
+              <i>{i <= at && <Icon name="check" size={14} color="#fff" width={3} />}</i>
+              {t(`steps.${k}`)}
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="lnow">{t(`reporter.now.${statusKey(r.status)}`)}</p>
+      <div className="lfoot">
+        <Link to={`/reporter/reports/${r.id}`} className="btn btn-g">
+          {t('reporter.openReport')}
+        </Link>
+        <span className="small muted">
+          <span className="ltr">{r.id}</span>, {t('reporter.sentAgo', { ago: ago(r.createdAt, t) }).toLowerCase()}
+        </span>
+      </div>
+    </section>
+  );
+}
+
 export function ReporterHome() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const { data, error, loading, reload } = useApi('/reports/mine');
+  const { data, error, loading, reload } = useApi('/reports/mine', { refreshMs: 30000 });
   const sms = useApi('/sms/mine', { refreshMs: 30000 });
   const { waiting, flush } = useOutbox();
   const mine = (data && data.reports) || [];
+  const earlier = mine.slice(1, 5);
+  const messages = ((sms.data && sms.data.messages) || []).slice(0, 2);
   return (
     <>
-      <Hello
-        title={t('nav.reporter.home')}
-        area={user.homePayam ? `${user.homePayam}, ${user.county}` : user.county}
-        sub={t('reporter.hello', { name: user.name.split(' ')[0], county: user.county })}
-      />
-      <div className="card nowc">
-        <div style={{ flex: '1 1 360px' }}>
-          <h2 className="disp" style={{ fontSize: 26 }}>
-            {t('reporter.nowT')}
-          </h2>
-          <p style={{ margin: '8px 0 0', fontSize: 16, color: 'var(--mute)' }}>{t('reporter.nowB')}</p>
-        </div>
-        <Link to="/reporter/new" className="micb" aria-label={t('reporter.newBtn')}>
-          <Icon name="mic" size={34} color="#fff" width={1.8} />
+      <Headline title={t('reporter.hi', { name: user.name.split(' ')[0] })} area={user.homePayam ? `${user.homePayam}, ${user.county}` : user.county} />
+      <section className="rbig">
+        <Link to="/reporter/new" className="rgo">
+          <span className="rmic">
+            <Icon name="mic" size={52} color="#0369A1" width={1.8} />
+          </span>
+          <span>
+            <b className="disp">{t('reporter.newBtn')}</b>
+            <span>{t('reporter.bigSub')}</span>
+          </span>
         </Link>
-      </div>
+        <Link to="/reporter/new?type=1" className="rtype">
+          {t('reporter.typeShort')}
+        </Link>
+      </section>
       {waiting > 0 && (
         <div className="note" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           {t('reporter.offlineWaiting', { n: waiting })}
@@ -127,38 +162,45 @@ export function ReporterHome() {
         </div>
       )}
       <ErrorNote error={error} onRetry={reload} />
-      {loading && !data ? (
-        <Loading />
-      ) : (
-        <Stats
-          items={[
-            [t('reporter.statMine'), mine.length, t('reporter.statMineN')],
-            [t('reporter.statVerified'), mine.filter((r) => DONE.includes(r.status)).length, t('reporter.statVerifiedN')],
-            [t('reporter.statWaiting'), mine.filter((r) => r.status === 'Awaiting').length, t('reporter.statWaitingN')],
-            [t('reporter.statOffline'), waiting, waiting ? t('reporter.statOfflineWait') : t('reporter.statOfflineN')],
-          ]}
-        />
+      {loading && !data && <Loading />}
+      {data && !mine.length && (
+        <Card title={t('reporter.nextTitle')}>
+          <ol className="next">
+            {['one', 'two', 'three'].map((k) => (
+              <li key={k}>{t(`reporter.next.${k}`, { county: user.county })}</li>
+            ))}
+          </ol>
+        </Card>
       )}
-      <div className="row">
-        <div style={{ flex: '1.4 1 460px' }}>
-          <Card
-            title={t('nav.reporter.reports')}
-            sub={t('reporter.listSub')}
-            extra={
-              <Link to="/reporter/reports" className="more">
-                {t('common.viewAll')}
-              </Link>
-            }
-          >
-            <MyList reports={mine.slice(0, 3)} />
-          </Card>
+      {mine.length > 0 && (
+        <div className="split">
+          <LatestReport report={mine[0]} />
+          <div className="stack">
+            {messages.length > 0 && (
+              <Card title={t('reporter.lastSms')} extra={<Link to="/reporter/sms" className="more">{t('common.viewAll')}</Link>}>
+                <SmsList messages={messages} />
+              </Card>
+            )}
+            {earlier.length > 0 && (
+              <Card title={t('reporter.earlier')} extra={<Link to="/reporter/reports" className="more">{t('common.viewAll')}</Link>}>
+                <ul className="rows">
+                  {earlier.map((r) => (
+                    <li key={r.id}>
+                      <Link to={`/reporter/reports/${r.id}`}>
+                        <span>
+                          <b>{placeLabel(r, t)}</b>
+                          <span className="small muted">{ago(r.createdAt, t)}</span>
+                        </span>
+                        <StatusChip value={r.status} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+          </div>
         </div>
-        <div style={{ flex: '1 1 320px' }}>
-          <Card title={t('nav.reporter.sms')} sub={t('reporter.smsSub')}>
-            <SmsList messages={((sms.data && sms.data.messages) || []).slice(0, 4)} />
-          </Card>
-        </div>
-      </div>
+      )}
     </>
   );
 }
@@ -294,6 +336,7 @@ export function NewReport() {
   const { user } = useAuth();
   const toast = useToast();
   useOutbox(); // sends saved reports if the signal returns while this page is open
+  const [params] = useSearchParams();
   const [step, setStep] = useState(1);
   const [audio, setAudio] = useState(null);
   // payam starts blank even if the reporter has a home payam on file: a flood they are
@@ -365,7 +408,7 @@ export function NewReport() {
         {step === 1 && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, padding: '28px 0 8px' }}>
             <Recorder value={audio} onChange={setAudio} />
-            <details style={{ width: '100%', maxWidth: 460 }} open={!!form.description}>
+            <details style={{ width: '100%', maxWidth: 460 }} open={!!form.description || params.has('type')}>
               <summary style={{ cursor: 'pointer', color: 'var(--mute)', minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('reporter.typeInstead')}</summary>
               <textarea className="box" rows={3} placeholder={t('reporter.typePlaceholder')} aria-label={t('reporter.typeInstead')} value={form.description} onChange={set('description')} maxLength={1000} />
             </details>

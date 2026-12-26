@@ -67,7 +67,7 @@ The sign-in page at `/login`. A white card sits in the middle of the screen over
 
 ![Reporter home](docs/screenshots/reporter.png)
 
-What a community reporter sees after signing in. All signed-in pages share the same frame: a white sidebar on the left with the logo, the role name and the menu (Home, New report, My reports, SMS updates, Help, Log out), and a top bar with the page path, the user's place, a notification bell, the language menu and the user's name. The page title shows the payam and county ("Home · Kongor, Twic East") with today's date and time, then "Hello Nyandeng. Your reports go to the Twic East County Authority." A light blue banner, "Seeing flooding right now?", has a large blue microphone button that starts a new report straight away. The four numbers count their reports, how many were verified, how many are still waiting and how many are saved on the phone because there was no signal. Below are their latest reports and the SMS updates they received.
+What a community reporter sees after signing in. All signed-in pages share the same frame: a white sidebar on the left with the logo, the role name and the menu (Home, New report, My reports, SMS updates, Help, Log out), and a top bar with the page path, the user's place, a notification bell, the language menu and the user's name. On a phone the sidebar is behind a menu button, and the four main pages are also in a bar at the bottom of the screen. The page greets the reporter by name, with their payam, county and today's date. A large blue panel, "Report a flood", starts a new voice report, and "Type it instead" goes straight to the text box. Below it, "Your latest report" shows the four steps (Reported, Verified by county, Help organised, Resolved) and says in one sentence where the report is now. Beside it are the latest SMS updates and the earlier reports. Someone who has not sent a report yet sees what happens after they send one instead.
 
 ### New flood report
 
@@ -85,13 +85,13 @@ Every report gets a receipt. It shows the verification code in large letters (fo
 
 ![County overview](docs/screenshots/county.png)
 
-The county authority's dashboard, titled "Overview · Twic East County" with today's date, and "Situation report" and "Open queue" buttons on the right. Four numbers sit in one row: new reports today (split by voice and text), awaiting verification, verified today (with how many were rejected) and the median time to verify against the 60-minute pilot target. Under them is the county flood map (OpenStreetMap with the Nile, the county borders and payam markers, plus a severity legend and a "Full map" link), and a side panel that shows the report picked on the map: place, severity, a voice note player and buttons to verify, reject or open it. Further down are the newest reports in a table, a "Reports this week" bar chart and a response tracker for verified reports.
+The county authority's dashboard opens with the work to do: how many reports need a check, how many of them are severe and how long the oldest has waited. Three tabs follow a report through its open steps, each with a count: "To check", "Checked, no help yet" and "Help organised". The list under them puts the most severe reports first. The chosen report opens beside the list (on a phone, in its place in the list) with the voice note player and the buttons to verify, reject or open it. After a decision, the next report opens. Further down are the county flood map for the last 24 hours (OpenStreetMap with the Nile and report pins; clicking a pin opens the report) and the "Reports this week" chart with new reports, verified reports and the median time to verify against the 60-minute pilot target.
 
 ### Report queue
 
 ![Report queue](docs/screenshots/queue.png)
 
-Every report from the county in one place. At the top, "Check a receipt" lets an officer type a code from a reporter's receipt to see if it is real. Below, the Reports card has a search box (report number or place), a sort menu (newest first) and tabs that filter by status with a count on each (All, Awaiting, Verified, Help sent, Resolved, Rejected). Each row shows the report number, status, place, severity, how it was sent and when it arrived. Clicking a row opens the full report with its history and actions.
+Every report from the county in one place. It opens on the reports waiting for a check, most serious first. The Reports card has a search box (report number or place), a sort menu and tabs that filter by status with a count on each (All, Awaiting, Verified, Help sent, Resolved, Rejected). Each row shows the report number, status, place, severity, how it was sent and when it arrived; on a phone each report is a short card. Clicking a row opens the full report with its history and actions. Below the list, "Check a receipt" lets an officer type a code from a reporter's receipt to see if it is real.
 
 ### Flood map
 
@@ -103,7 +103,7 @@ A larger map of the county with buttons to show the last 24 hours, 7 days or 30 
 
 ![State overview](docs/screenshots/state.png)
 
-The state administrator's dashboard, titled "Overview · Jonglei State", with an "All reports" button. The top row shows new reports today, awaiting verification, how many of the nine counties are reporting (and which are live) and the median time to verify. The Counties table lists all nine counties with today's reports, how many are waiting, the median time to verify and a status badge (Live, Testing or Not set up). Beside it, the System health card shows the database, API, report queue, SMS gateway and voice line, each marked Healthy or not. At the bottom is a table of the latest reports from all counties.
+The state administrator's dashboard opens with how many of the nine counties have reported flooding in the last 24 hours, and where it is worst. The map fills each county with the colour of its most severe report; rejected reports do not count. Counties that are not on Gel Abor yet are striped, because no reports from them does not mean no flooding. Beside it, "Worst first" lists the flooded counties with their reports, how many need a check and how long the oldest has waited, then today's totals. Clicking a county opens its reports. "For the state office to check" lists the reports from counties with no live county authority, with the same verify and reject buttons the county has. One line at the bottom says whether any service needs attention and links to System health.
 
 ### System health
 
@@ -117,7 +117,7 @@ There are three roles. Each one lands on its own dashboard after sign-in, and th
 
 ### Community reporter (`/reporter`)
 
-- Home: a greeting, a large microphone button to start a report, and counts for my reports, verified, waiting and saved offline. If reports were saved while offline, a "Send now" button appears.
+- Home: a large button to start a report, where the latest report is now, the latest SMS updates and earlier reports. If reports were saved while offline, a "Send now" button appears.
 - New report: three steps (record, details, sent). Record a voice note in the browser (or type instead), choose the payam, add a GPS position if they want to, type a nearby place, choose how serious it is and add a photo if there is one. When it is sent, the screen shows the report number and the verification code.
 - My reports: every report with its status and a step bar (Awaiting, Verified, Help sent, Resolved). Opening one shows the full history.
 - SMS updates: a copy of every SMS the system sent to this reporter, with delivery status.
@@ -130,7 +130,7 @@ Anyone can sign up as a reporter at `/register` with their name, phone number, c
 
 A county authority only sees reports from their own county.
 
-- Overview: today's numbers (new reports, awaiting verification, verified, median time to verify), a small flood map, the newest reports, a chart of the last seven days and a tracker for reports still waiting.
+- Overview: the reports that need a next step (to check, checked with no help yet, help organised), most severe first, with verify and reject on the same page. Below are a small flood map, a chart of the last seven days and today's numbers.
 - Report queue: all reports from the county, filtered by status. The report view has the voice note player, the place on a map, reports close by from the 24 hours either side (to spot duplicates) and the full status history.
 - Changing status: verify, reject (a reason is required), mark help sent or mark resolved. If two officers act on the same report at once, the second gets a clear message instead of overwriting the first.
 - Check a receipt: type a code from a reporter's receipt to find the report.
@@ -144,7 +144,7 @@ A county officer can also send a report on behalf of someone who came to the off
 
 ### State administrator (`/state`)
 
-- Overview: reports today, awaiting verification, how many counties are reporting and the median time to verify across the state, with a county table, a health summary and the latest reports.
+- Overview: a map and list of the counties with flooding in the last 24 hours, worst first, the reports the state office has to check itself, and one line on system health.
 - Counties: all nine Jonglei counties with report counts and whether each one is live, in testing or not set up.
 - All reports: the same queue as the county, for the whole state. The state administrator can only change a report's status when its county has no live county authority, and that is recorded as a fallback action.
 - System health: checks the database, API, report queue, SMS gateway and voice line, shows reports held for review and failed messages, and has a button to retry failed SMS.
@@ -233,7 +233,7 @@ The receipt page shows the code, a QR code linking to `/verify/<code>`, and butt
 | Part | What it uses |
 | --- | --- |
 | Web app | React 18, Vite 6, React Router 6 |
-| Map | Leaflet with react-leaflet, OpenStreetMap tiles, Natural Earth border and rivers |
+| Map | Leaflet with react-leaflet, OpenStreetMap tiles, Natural Earth border and rivers. The state map is SVG with OCHA county borders |
 | Receipts | `qrcode` for the QR code, jsPDF for the PDF |
 | Offline | Service worker for the app shell, IndexedDB for reports saved offline |
 | API | Node.js 20+, Express 5 |
@@ -543,6 +543,8 @@ The schema is in `server/db/migrations/` (`001_initial_schema.sql`, plus `002_go
 
 County and payam names and coordinates come from OCHA's South Sudan administrative boundaries (COD-AB dataset `cod-ab-ssd` on data.humdata.org), not from guesses; see the comment at the top of `server/db/seedData.js`. A few places people know by common town or boma names (Lankien, Yuai, Khorfulus, New Fangak) sit inside a differently named official payam — still worth confirming the exact boundary with each county before the pilot.
 
+The county borders on the state map (`client/src/assets/jonglei-counties.json`) are a simplified copy of the counties published by OCHA, South Sudan's National Bureau of Statistics and the Information Management Working Group, taken from [geoBoundaries](https://www.geoboundaries.org) under CC BY 3.0 IGO.
+
 ## Testing
 
 ```bash
@@ -550,7 +552,7 @@ npm run db:up        # the integration tests need Postgres
 npm test             # server (Jest), then client (Vitest)
 ```
 
-The server has 135 tests. Unit tests cover the lifecycle rules, the SMS parser, the USSD menu, SMS template lengths, verification codes, phone encryption and the retry schedule. Integration tests run the real Express app against the `gelabor_test` database with Supertest, covering sign-in and lockout, Google sign-in, role and county scope, creating reports, county alerts, GPS positions, receipts, staff actions, the SMS worker and the webhooks. If `DATABASE_URL_TEST` is empty, the integration tests are skipped.
+The server has 143 tests. Unit tests cover the lifecycle rules, the SMS parser, the USSD menu, SMS template lengths, verification codes, phone encryption and the retry schedule. Integration tests run the real Express app against the `gelabor_test` database with Supertest, covering sign-in and lockout, Google sign-in, role and county scope, creating reports, county alerts, GPS positions, receipts, staff actions, the SMS worker and the webhooks. If `DATABASE_URL_TEST` is empty, the integration tests are skipped.
 
 The client tests check that the main pages render and that each role is sent to the right dashboard.
 

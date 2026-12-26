@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import { useI18n } from '../i18n';
 import { SEV, ST, statusKey, stepOf, longDate } from '../lib/format';
@@ -48,21 +47,6 @@ export function StepsBar({ status }) {
   );
 }
 
-/** Stat strip. items: [label, value, note] (extra entries are ignored). */
-export function Stats({ items }) {
-  return (
-    <div className="strip">
-      {items.map(([l, v, n]) => (
-        <div key={l}>
-          <p>{l}</p>
-          <b>{v}</b>
-          <span>{n}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function Card({ title, sub, extra, children, style, className = '' }) {
   return (
     <section className={`card ${className}`} style={style}>
@@ -99,35 +83,22 @@ export function PageHead({ title, sub, back, actions }) {
   );
 }
 
-/** Dashboard page head with the area, today's date and a live clock (prototype "hello"). */
-export function Hello({ title, area, sub, actions }) {
+/** Dashboard head that says what is happening now, in one sentence, with the area and date under it. */
+export function Headline({ title, sub, area, actions }) {
   const { lang } = useI18n();
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
   return (
-    <div className="phead">
+    <div className="phead headline">
       <div>
-        <h1 className="disp">
-          {title} {area && <small>· {area}</small>}
-        </h1>
+        <h1 className="disp">{title}</h1>
+        {sub && <p className="lead">{sub}</p>}
         <p className="meta">
-          <Icon name="clock" size={15} />
-          <span>{longDate(now, lang)}</span>
-          <i>·</i>
-          <span className="ltr" style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {now.toTimeString().slice(0, 5)}
-          </span>
+          <Icon name="pin" size={15} />
+          {area}
+          <Icon name="clock" size={15} style={{ marginInlineStart: 8 }} />
+          {longDate(new Date(), lang)}
         </p>
-        {sub && <p className="sub">{sub}</p>}
       </div>
-      {actions && (
-        <div className="row" style={{ gap: 10 }}>
-          {actions}
-        </div>
-      )}
+      {actions}
     </div>
   );
 }
