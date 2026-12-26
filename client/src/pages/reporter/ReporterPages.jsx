@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { DemoNote } from '../../components/Demo';
 import Icon from '../../components/Icon';
 import { ReceiptButton } from '../../components/ReportDetail';
 import { Card, ErrorNote, Hello, Loading, PageHead, SeverityChip, SmsBubble, StatusChip, StepsBar, Stats, WaveBars, Chip } from '../../components/ui';
@@ -350,6 +351,7 @@ export function NewReport() {
   return (
     <>
       <PageHead title={t('reporter.newTitle')} sub={t('reporter.newSub')} />
+      <DemoNote />
       <div className="card">
         <ol className="stp" aria-label={t('reporter.steps')}>
           {steps.map((x, i) => (

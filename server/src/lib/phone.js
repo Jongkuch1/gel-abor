@@ -18,8 +18,11 @@ function normalisePhone(input) {
 }
 
 function key() {
-  const k = Buffer.from(config.phoneEncryptionKey, 'hex');
-  if (k.length !== 32) throw new Error('PHONE_ENCRYPTION_KEY must be 64 hex characters');
+  const raw = config.phoneEncryptionKey;
+  // Some hosts generate secrets as base64, so 32 bytes in base64 work as well as 64 hex characters.
+  const k = Buffer.from(raw, /^[0-9a-f]{64}$/i.test(raw) ? 'hex' : 'base64');
+  if (k.length !== 32)
+    throw new Error('PHONE_ENCRYPTION_KEY must be 32 bytes: 64 hex characters, or base64');
   return k;
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout, { GoogleButton } from './AuthLayout';
+import { DemoNote } from '../components/Demo';
 import { useI18n } from '../i18n';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
@@ -68,6 +69,7 @@ export default function Register() {
       <form onSubmit={submit} className="card acard">
         <h1 className="disp">{t('auth.joinTitle')}</h1>
         <p className="asub">{t('auth.joinSub')}</p>
+        <DemoNote />
         {google ? (
           <p className="note ok" style={{ marginBottom: 4 }}>
             {t('auth.googleLinked', { email: google.email })}

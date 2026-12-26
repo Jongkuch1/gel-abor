@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { DEMO_MODE } from '../lib/demo';
 import { useI18n } from '../i18n';
 import { api } from '../lib/api';
 import { fdt } from '../lib/format';
@@ -56,7 +57,7 @@ export default function Verify() {
           {result && r && (
             <div className="vres ok" role="status">
               <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#166534' }}>{t('verify.valid')}</p>
-              <p style={{ margin: '6px 0 0', color: 'var(--mute)' }}>{t('verify.validSub')}</p>
+              <p style={{ margin: '6px 0 0', color: 'var(--mute)' }}>{t(DEMO_MODE ? 'demo.receipt' : 'verify.validSub')}</p>
               <dl>
                 <dt>{t('verify.code')}</dt>
                 <dd className="ltr">{result.code}</dd>

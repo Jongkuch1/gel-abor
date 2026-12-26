@@ -9,6 +9,7 @@ const { normalisePhone, maskPhone } = require('../lib/phone');
 const { insertUser, ROLE_IDS } = require('../services/userService');
 const { enqueueSms } = require('../services/smsQueue');
 const { audit } = require('../services/audit');
+const { isSharedDemoUser } = require('../services/demo');
 const smsWorker = require('../services/smsWorker');
 
 const ROLES = ['reporter', 'county_authority', 'state_admin'];
@@ -39,7 +40,7 @@ function userRow(u) {
 }
 
 const LIST_SQL = `
-  SELECT u.id, u.name, u.county_id, u.phone_last3, u.is_active, u.created_at, u.password_hash,
+  SELECT u.id, u.name, u.county_id, u.phone_last3, u.is_active, u.created_at, u.password_hash, u.phone_hash,
          ro.name AS role, c.name AS county_name, c.status AS county_status
     FROM users u JOIN roles ro ON ro.id = u.role_id LEFT JOIN counties c ON c.id = u.county_id`;
 
@@ -149,6 +150,13 @@ function createRouter() {
       const { rows } = await query(`${LIST_SQL} WHERE u.id::text = $1`, [req.params.id]);
       const u = rows[0];
       if (!u) throw notFound('User not found');
+      if (isSharedDemoUser(u)) {
+        throw new HttpError(
+          403,
+          'The shared demo accounts cannot be changed on this demo site. Add a user of your own to try this.',
+          'demo_account'
+        );
+      }
       if (
         u.id === req.user.id &&
         (req.body.active === false || (req.body.role && req.body.role !== 'state_admin'))

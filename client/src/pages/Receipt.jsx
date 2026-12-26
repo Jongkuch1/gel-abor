@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import Icon from '../components/Icon';
+import { DEMO_MODE } from '../lib/demo';
 import { ErrorNote, Loading } from '../components/ui';
 import { useI18n } from '../i18n';
 import { useApi } from '../lib/useApi';
@@ -57,6 +58,7 @@ export default function Receipt() {
     try {
       await downloadReceiptPdf({
         code: rc.code,
+        demo: DEMO_MODE,
         verifyUrl,
         rows: rows.map(([k, v]) => [k, typeof v === 'string' ? v : r.id]),
         note: `${t('receipt.keep')} ${t('receipt.statusBySms')} ${rc.statusCommand} ${t('receipt.to')} ${rc.shortcode}.`,
@@ -108,6 +110,7 @@ export default function Receipt() {
             {t('receipt.countyLine', { county: r.county })}
           </p>
         </div>
+        {DEMO_MODE && <p className="note" style={{ margin: '14px 0 0' }}>{t('demo.receipt')}</p>}
         <div className="vcode">
           <a className="qr" href={verifyUrl} title={t('receipt.scan')} aria-label={t('receipt.scan')}>
             {qr && <img src={qr} alt="" />}

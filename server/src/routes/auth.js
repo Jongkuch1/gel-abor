@@ -8,6 +8,7 @@ const config = require('../config');
 const { query, withTransaction } = require('../db/pool');
 const { validate } = require('../middleware/validate');
 const { requireAuth, signToken } = require('../middleware/auth');
+const { isSharedDemoUser } = require('../services/demo');
 const { authLimiter } = require('../middleware/rateLimits');
 const { HttpError } = require('../middleware/errors');
 const {
@@ -82,6 +83,8 @@ function createRouter() {
       }
       const ok = await bcrypt.compare(req.body.password, user.password_hash);
       if (!ok) {
+        // Visitors share these accounts, so one person's typing mistakes must not lock out the rest.
+        if (isSharedDemoUser(user)) throw invalid;
         const failed = user.failed_logins + 1;
         if (failed >= MAX_FAILED_LOGINS) {
           await query(
@@ -165,9 +168,10 @@ function createRouter() {
         });
       } catch (err) {
         if (err.code === '23505') {
-          const message = err.constraint === 'users_google_id_key'
-            ? 'That Google account is already linked to another sign-in. Sign in instead.'
-            : 'This phone number already has an account. Sign in instead.';
+          const message =
+            err.constraint === 'users_google_id_key'
+              ? 'That Google account is already linked to another sign-in. Sign in instead.'
+              : 'This phone number already has an account. Sign in instead.';
           throw new HttpError(409, message, 'account_taken');
         }
         throw err;
@@ -240,7 +244,11 @@ function createRouter() {
   );
 
   router.post('/logout', requireAuth, async (req, res) => {
-    await query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [req.user.id]);
+    // Signing out ends every session of an account. Demo accounts are shared, so leave the others in.
+    if (!isSharedDemoUser(req.user))
+      await query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [
+        req.user.id,
+      ]);
     res.removeHeader('X-Session-Token');
     res.json({ ok: true });
   });
@@ -276,7 +284,9 @@ function createRouter() {
     ),
     async (req, res) => {
       const { phone, code, newPassword } = req.body;
-      const user = await findUserByPhone(phone);
+      const found = await findUserByPhone(phone);
+      // Nobody can take over a shared demo account: it is treated like an unknown number.
+      const user = isSharedDemoUser(found) ? null : found;
 
       if (!code) {
         const reply = {

@@ -1,5 +1,5 @@
 /* A4 PDF receipt with QR code, as in the prototype. jsPDF and qrcode are loaded only when needed. */
-export async function downloadReceiptPdf({ code, verifyUrl, rows, note, printed, fileName }) {
+export async function downloadReceiptPdf({ code, verifyUrl, rows, note, printed, fileName, demo = false }) {
   const [{ jsPDF }, QR] = await Promise.all([import('jspdf'), import('qrcode')]);
   const d = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = 210;
@@ -13,7 +13,7 @@ export async function downloadReceiptPdf({ code, verifyUrl, rows, note, printed,
   d.setFont('helvetica', 'normal');
   d.setFontSize(11);
   d.setTextColor(100, 116, 139);
-  d.text('Flood report receipt', L, 31);
+  d.text(demo ? 'DEMO: sample receipt, not a real flood report' : 'Flood report receipt', L, 31);
   d.text('Jonglei State', W - L, 24, { align: 'right' });
   d.setDrawColor(2, 132, 199);
   d.setLineDashPattern([1.5, 1.2], 0);

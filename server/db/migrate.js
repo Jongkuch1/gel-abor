@@ -1,15 +1,20 @@
 /* Plain SQL migration runner. Applies server/db/migrations/*.sql in name order, once each. */
 const fs = require('fs');
 const path = require('path');
+const config = require('../src/config');
 const { getPool, closePool } = require('../src/db/pool');
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 
 async function migrate({ reset = false, log = console.log } = {}) {
   const pool = getPool();
+  const schema = config.dbSchema || 'public';
   if (reset) {
-    log('Dropping and recreating schema "public"');
-    await pool.query('DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;');
+    if (config.isProduction) throw new Error('Refusing to reset a production database.');
+    log(`Dropping and recreating schema "${schema}"`);
+    await pool.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE; CREATE SCHEMA ${schema};`);
+  } else if (config.dbSchema) {
+    await pool.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`);
   }
   await pool.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name varchar(200) PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);

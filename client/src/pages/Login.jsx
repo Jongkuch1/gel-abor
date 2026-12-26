@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AuthLayout, { GoogleButton } from './AuthLayout';
+import { DEMO_MODE } from '../lib/demo';
 import { useI18n } from '../i18n';
 import { useAuth, HOME_FOR_ROLE } from '../lib/auth';
 import { api } from '../lib/api';
@@ -17,7 +18,7 @@ function DemoAccounts({ onPick }) {
   if (!list || !list.length) return null;
   return (
     <fieldset className="demo">
-      <legend>{t('auth.demoTitle')}</legend>
+      <legend>{t(DEMO_MODE ? 'demo.accounts' : 'auth.demoTitle')}</legend>
       <p className="small muted" style={{ margin: '0 0 4px' }}>
         {t('auth.demoSub', { password: list[0].password })}
       </p>

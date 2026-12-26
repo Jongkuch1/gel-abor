@@ -4,6 +4,8 @@ Gel Abor is a flood reporting system for Jonglei State, South Sudan. A person wh
 
 The pilot county is Twic East.
 
+**Online demo:** https://gel-abor.onrender.com (sample data only, see [Online demo](#online-demo)).
+
 ## Contents
 
 1. [The problem](#the-problem)
@@ -25,8 +27,9 @@ The pilot county is Twic East.
 17. [Offline use and languages](#offline-use-and-languages)
 18. [Security and privacy](#security-and-privacy)
 19. [Known limitations](#known-limitations)
-20. [Going live](#going-live)
-21. [Author](#author)
+20. [Online demo](#online-demo)
+21. [Going live](#going-live)
+22. [Author](#author)
 
 ## The problem
 
@@ -374,7 +377,7 @@ With `SMS_PROVIDER=console` (the default) no real SMS is sent. Each message is p
 | `npm test` | Server tests, then client tests |
 | `npm run test:server` / `npm run test:client` | One side only |
 | `npm run build` | Production build of the web app into `client/dist` |
-| `npm start` | Run the API only |
+| `npm start` | Run the API, and the web app too once it is built |
 | `npm run worker` | Run the SMS worker as its own process |
 | `npm run lint` | ESLint |
 | `npm run format` / `npm run format:check` | Prettier |
@@ -409,15 +412,17 @@ Every setting is in `.env.example` with a comment. The main ones:
 | `PUBLIC_BASE_URL` | `http://localhost:4000` | Builds voice callback and audio URLs |
 | `APP_TIMEZONE` | `Africa/Juba` | Dates in SMS and situation reports |
 | `DATABASE_URL` | local Docker database | Main database |
+| `DB_SCHEMA` | empty | Postgres schema to use when the database is shared with other apps |
 | `DATABASE_URL_TEST` | `gelabor_test` | Database for integration tests (empty skips them) |
 | `JWT_SECRET` | `change-me...` | Signs session tokens |
 | `JWT_EXPIRES_IN` | `30m` | Idle timeout; each request renews the token |
-| `PHONE_ENCRYPTION_KEY` | 64 zeros | AES-256-GCM key for phone numbers (64 hex characters) |
+| `PHONE_ENCRYPTION_KEY` | 64 zeros | AES-256-GCM key for phone numbers (64 hex characters, or 32 bytes in base64) |
 | `PHONE_HASH_KEY` | `change-me...` | Keyed hash used to find a user by phone |
 | `WEBHOOK_SECRET` | `change-me...` | Secret the gateway sends on every webhook |
 | `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` | empty | Google OAuth client ID (server and client must match); unset shows a short message instead of the Google button's real sign-in flow |
 | `AUTH_RATE_LIMIT_MAX` | `30` | Sign-in attempts per IP per 15 minutes |
 | `CODE_LOOKUP_LIMIT_PER_MIN` | `10` | Receipt code lookups per account per minute |
+| `DEMO_MODE` | `false` | Turns the site into a marked public demo (see [Online demo](#online-demo)) |
 | `DEMO_ACCOUNTS` | `true` | Shows the demo accounts on the sign-in page |
 | `SMS_PROVIDER` | `console` | `console` or `africastalking` |
 | `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` | sandbox | Africa's Talking account |
@@ -590,6 +595,19 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 - "Continue with Google" needs an operator to create a Google OAuth client ID (`GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` in `.env.example`) before it is live; until then the button explains that signing in with a phone number and password still works.
 - SMS has been tested end to end against a real Africa's Talking **sandbox** account: outbound (receipts, status updates), inbound (`FLOOD ...`/`STATUS ...` texts creating and looking up real reports) and automatic retry on a failed delivery report all confirmed working against Africa's Talking's own servers, not just the console simulator. Sandbox can only deliver to Africa's Talking's own Simulator, never to a real phone — reaching a real handset needs a live/production account (identity verification, real account credit, a sender ID). USSD is configured the same way (a real shared service code with a callback) but hasn't yet received a session from the simulator; voice has not been tested against a real gateway at all.
 
+## Online demo
+
+https://gel-abor.onrender.com is a demonstration, not a working emergency service. `render.yaml` describes it: one free Render web service and a schema of its own (`gel_abor`) in a shared Postgres database. A push to `main` updates it.
+
+With `DEMO_MODE=true`:
+
+- A banner on every page, in English and Arabic, says that the reports are made up and that nobody receives what is sent. Receipts, the PDF and link previews say so too, and search engines are told not to list the site.
+- The server creates the tables when it starts and loads the 12 sample reports. It loads them again once a day, which removes everything visitors typed or recorded.
+- Visitors share the demo accounts, so those accounts cannot be edited, locked or given a new password.
+- Text messages stay in the simulator. The server refuses to start with a real SMS provider.
+
+The free service sleeps when nobody uses it, so the first visit can take about a minute.
+
 ## Going live
 
 - Replace every `change-me` value and the all-zero `PHONE_ENCRYPTION_KEY` in `.env` with long random values.
@@ -599,7 +617,8 @@ Interface text lives in `client/src/i18n/locales/`. English is complete. Arabic 
 - Create a Google OAuth client ID and set it in both `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` to turn on "Continue with Google".
 - `HELPLINE_NUMBER` and `VOICE_NUMBER` are placeholder phone numbers read out in real SMS and USSD replies — set them to the pilot's actual numbers. `SMS_SHORTCODE` must be one actually registered with the SMS provider.
 - Run `npm run db:migrate` to load the schema and the real county/payam reference data. Never run `npm run db:seed` or `npm run db:reset` against production — they load development demo users and reports and refuse to run in production unless you pass `--force`.
-- Build the client with `npm run build` and serve `client/dist` on the same domain as the API, or set `CORS_ORIGIN`.
+- Build the client with `npm run build`. `npm start` then serves `client/dist` on the same address as the API. If you host the client somewhere else, set `CORS_ORIGIN`.
+- Leave `DEMO_MODE` off. It loads sample data and clears the database every day.
 - Never commit `.env`. `.gitignore` already leaves it out.
 
 ## Author

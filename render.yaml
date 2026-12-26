@@ -1,0 +1,42 @@
+# Render Blueprint for the online demo: one free web service. It uses a Postgres database
+# that already exists in the same workspace, named portfolio-db, inside its own schema.
+services:
+  - type: web
+    name: gel-abor
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: DB_SCHEMA
+        value: gel_abor
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portfolio-db
+          property: connectionString
+      - key: PUBLIC_BASE_URL
+        value: https://gel-abor.onrender.com
+      - key: SMS_PROVIDER
+        value: console
+      # Never show the sample phone numbers on a public site: they could belong to someone.
+      - key: HELPLINE_NUMBER
+        value: (demo, no number)
+      - key: VOICE_NUMBER
+        value: (demo, no number)
+      # Render makes these up.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: PHONE_ENCRYPTION_KEY
+        generateValue: true
+      - key: PHONE_HASH_KEY
+        generateValue: true

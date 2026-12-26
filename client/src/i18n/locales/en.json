@@ -650,5 +650,12 @@
     "limited": "Only a few details are shown here. County officials who sign in can see the full report.",
     "noMatch": "No match",
     "noMatchSub": "No report has the code {code}. Check the letters on the receipt and try again, or call the county helpline."
+  },
+  "demo": {
+    "title": "Demo only.",
+    "text": "The reports here are made up and nobody receives what you send. In danger, go to your chief or county office.",
+    "note": "This is a demo, so please don't enter a real name, phone number or voice message. Other visitors can see what you send. Everything is cleared once a day.",
+    "receipt": "This receipt belongs to a sample report on a demo site. It is not a real flood report.",
+    "accounts": "Demo accounts"
   }
 }

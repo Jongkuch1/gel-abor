@@ -13,7 +13,12 @@ let pool;
 function getPool() {
   if (!pool) {
     if (!config.databaseUrl) throw new Error('No database URL configured');
-    pool = new Pool({ connectionString: config.databaseUrl, max: 10 });
+    pool = new Pool({
+      connectionString: config.databaseUrl,
+      max: 10,
+      // Every query stays inside this app's own schema when DB_SCHEMA is set.
+      ...(config.dbSchema ? { options: `-c search_path=${config.dbSchema}` } : {}),
+    });
   }
   return pool;
 }

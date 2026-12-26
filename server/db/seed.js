@@ -57,8 +57,8 @@ function writeSampleAudio() {
   fs.writeFileSync(file, Buffer.concat([h, data]));
 }
 
-async function seed({ log = console.log, demoReports = false } = {}) {
-  if (config.isProduction && !process.argv.includes('--force')) {
+async function seed({ log = console.log, demoReports = false, force = false } = {}) {
+  if (config.isProduction && !force && !process.argv.includes('--force')) {
     throw new Error('Refusing to seed a production database. Pass --force if you really mean it.');
   }
   const pool = getPool();
@@ -217,7 +217,7 @@ async function seed({ log = console.log, demoReports = false } = {}) {
   }
 }
 
-module.exports = { seed };
+module.exports = { seed, writeSampleAudio };
 
 if (require.main === module) {
   seed({ demoReports: process.argv.includes('--demo-reports') })
